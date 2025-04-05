@@ -15,6 +15,8 @@ Color codes git diff.
 ```console
 $ gem install colora
 ```
+* Required Ruby version: `>= 3.4`
+
 ## SYNOPSIS
 ```console
 $ colora ./README.md     # Color outputs file
