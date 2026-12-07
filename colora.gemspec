@@ -31,6 +31,7 @@ Gem::Specification.new do |s|
     lib/colora/plugs/diff.rb
     lib/colora/plugs/markdown.rb
     lib/colora/requires.rb
+    man/colora.1
     man/colora.md
   ]
   s.executables << 'colora'
@@ -39,7 +40,7 @@ Gem::Specification.new do |s|
   s.add_runtime_dependency 'help_parser', '~> 10.0', '>= 10.0.261206'
   s.add_runtime_dependency 'ostruct', '~> 0.6', '>= 0.6.3'
   s.add_runtime_dependency 'paint', '~> 2.3', '>= 2.3.0'
-  s.add_runtime_dependency 'rouge', '~> 4.7', '>= 4.7.0'
+  s.add_runtime_dependency 'rouge', '~> 5.1', '>= 5.1.0'
   s.requirements << 'git: 2.39'
   s.required_ruby_version = '~> 4.0', '>= 4.0.0'
 end
