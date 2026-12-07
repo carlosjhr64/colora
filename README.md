@@ -51,16 +51,14 @@ Additional features:
 
 * Swap tabs with tab symbol
 * Switch to a different theme(as provided by Rouge)
-
-And I forgot to mention for the 1.0 release:
-
 * `colora --git <\\h+..\\h+>` will run `git-diff` on the given hex digests
 * `colora --git <\\d>` will diff to the nth(zero indexed) back commit
 * `colora --git <\\d>..<\\d>` will run `git-diff` on the given commit range(going back)
 
 ## HELP
 ```console
-$ colora --help
+$ colora --help #>>
+## colora ##
 Usage:
   colora [:options+] [<file=FILE>]
 Options:
