@@ -70,7 +70,7 @@ Options:
   -d --dupcode   	 Show only duplicate code
   -D --dupcomment	 Show only duplicate comments
   -G --git       	 Run git-diff
-  -t --tab       	 Swap tab with ⇥
+  -t --tab       	 Swap tab with ⇥ # UTF-8
   --theme=NAME   	 Rouge theme(default: github)
   --lang=NAME    	 Language being diffed(default: ruby)
   --on=REGEXP    	 Start showing lines at this regexp

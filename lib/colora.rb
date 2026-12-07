@@ -23,7 +23,7 @@ module Colora
     # then default to running git-diff.
     Config.git = true if $stdin.tty? && !Config.file
     Lines.new.each do |line|
-      line.gsub!("\t", '⇥') if Config.tab
+      line.gsub!("\t", '⇥') if Config.tab # UTF-8
       puts line # Puts Colora::Lines
     end
   end
