@@ -4,9 +4,11 @@
   (bin/maint)      |
   (examples/)      | # Exclude Git page demos:
   (img/)           |
-  (\w+\.gemspec)   | # Exclude development and repo maintance files:
+  (\w+\.gemspec)   | # Exclude development and repo maintenance files:
+  (dependencies\.) |
   (Gemfile)        |
   (History\.)      |
+  (pkg/)           |
   (sig/)           |
   (test/)          |
   (tmp/)           |

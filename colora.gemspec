@@ -5,7 +5,7 @@ Gem::Specification.new do |s|
   s.homepage = 'https://github.com/carlosjhr64/colora'
   s.author   = 'CarlosJHR64'
   s.email    = 'carlosjhr64@gmail.com'
-  s.date     = '2025-04-02'
+  s.date     = '2026-12-07'
   s.licenses = ['MIT']
   ## DESCRIPTION ##
   s.summary  = <<~SUMMARY
@@ -13,13 +13,15 @@ Gem::Specification.new do |s|
   SUMMARY
   s.description = <<~DESCRIPTION
     Colorizes terminal outputs.
-    
+
     Uses `Rouge::Formatters::Terminal256` to theme/color output to the terminal.
     Color codes git diff.
   DESCRIPTION
   ## FILES ##
   s.require_paths = ['lib']
   s.files = %w[
+    .version
+    CREDITS.md
     README.md
     bin/colora
     lib/colora.rb
@@ -29,13 +31,15 @@ Gem::Specification.new do |s|
     lib/colora/plugs/diff.rb
     lib/colora/plugs/markdown.rb
     lib/colora/requires.rb
+    man/colora.md
   ]
-    s.executables << 'colora'
+  s.executables << 'colora'
   ## REQUIREMENTS ##
   s.add_runtime_dependency 'fuzzy-string-match', '~> 1.0', '>= 1.0.1'
-  s.add_runtime_dependency 'help_parser', '~> 9.0', '>= 9.0.240926'
+  s.add_runtime_dependency 'help_parser', '~> 10.0', '>= 10.0.261206'
+  s.add_runtime_dependency 'ostruct', '~> 0.6', '>= 0.6.3'
   s.add_runtime_dependency 'paint', '~> 2.3', '>= 2.3.0'
-  s.add_runtime_dependency 'rouge', '~> 4.5', '>= 4.5.1'
-  s.requirements << 'git: 2.30'
-  s.required_ruby_version = '>= 3.4'
+  s.add_runtime_dependency 'rouge', '~> 4.7', '>= 4.7.0'
+  s.requirements << 'git: 2.39'
+  s.required_ruby_version = '~> 4.0', '>= 4.0.0'
 end
