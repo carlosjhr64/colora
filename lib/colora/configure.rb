@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# wile: os `git`
+
 # Colora namespace.
 # Configuration file.
 module Colora
@@ -95,6 +97,7 @@ module Colora
       raise "Unexpected error: #{file}" # Should not happen.
     end
 
+    # rubocop:disable-next Naming/PredicateMethod
     # :reek:UncommunicativeVariableName :reek:NilCheck :reek:TooManyStatements
     def gitlog
       return false unless (mdt = /^(\h+)(\.\.(\h+))?$/.match(file))

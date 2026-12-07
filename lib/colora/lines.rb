@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# wile: os `git`
+
 # Colora namespace
 module Colora
   # Here we read lines and color each to be yielded out.
