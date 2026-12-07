@@ -3,7 +3,7 @@
 
 require 'colora'
 
-options = ARGV.empty? ? nil : Colora.parse_argv(<<~HELP)
+options = Colora.parse_argv(<<~HELP)
   ## colora ##
   Usage:
     colora [:options+] [<file=FILE>]

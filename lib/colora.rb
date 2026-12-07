@@ -11,6 +11,8 @@ module Colora
 
   def self.parse_argv(help)
     require 'help_parser'
+    HelpParser.map(:on, :off, map: lambda { Regexp.new(it) })
+    HelpParser.float(:fuzzy)
     HelpParser[VERSION, help]
   end
 
@@ -18,10 +20,7 @@ module Colora
   # :reek:TooManyStatements
   def self.run(options = nil)
     require_relative 'colora/requires'
-    Config.configure(options) if options # Configure Colora.
-    # If no options given and stdin is a tty(we're not in a pipe),
-    # then default to running git-diff.
-    Config.git = true if !options && $stdin.tty?
+    Config.configure(options)
     Lines.new.each do |line|
       line.gsub!("\t", '⇥') if Config.tab # UTF-8
       puts line # Puts Colora::Lines
