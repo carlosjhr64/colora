@@ -1,6 +1,6 @@
 # Colora
 
-* [VERSION 1.0.250401](https://github.com/carlosjhr64/colora/releases)
+* [VERSION 1.0.261207](https://github.com/carlosjhr64/colora/releases)
 * [github](https://www.github.com/carlosjhr64/colora)
 * [rubygems](https://rubygems.org/gems/colora)
 
@@ -15,7 +15,7 @@ Color codes git diff.
 ```console
 $ gem install colora
 ```
-* Required Ruby version: `>= 3.4`
+* Required Ruby version: `>= 4.0`
 
 ## SYNOPSIS
 ```console
