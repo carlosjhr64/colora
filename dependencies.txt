@@ -1,0 +1,33 @@
+## runtime ##
+fuzzy-string-match 1.0.1
+help_parser  10.0.261206
+ostruct      0.6.3
+paint        2.3.0
+rouge        4.7.0
+## development ##
+colorize     1.1.0
+cucumber     12.0.1
+irbtools     4.2.0
+neovim       0.10.0
+parser       3.3.14
+reek         6.6.0
+ripper-tags  1.0.2
+rubocop      1.93.0
+test-unit    3.8.0
+wile         0.9.261204
+## system-run ##
+ruby         4.0
+## system-dev ##
+agy          1.5
+clear        6.4
+cucumber     12.0
+diff         3.8
+git          2.39
+ncal         2019
+reek         6.6
+ripper-tags  1.0
+rubocop      1.93
+ruby         4.0
+ruby-parse   3.3
+tmux         3.3
+wile         0.9
