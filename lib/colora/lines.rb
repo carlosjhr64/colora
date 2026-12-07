@@ -134,11 +134,11 @@ module Colora
 
     # :reek:NilCheck
     def reset_lang(lang = nil)
-      @lang  = if lang.nil?
-                 @orig_lang
-               else
-                 Rouge::Lexer.find_fancy(lang) || @orig_lang
-               end
+      @lang = if lang.nil?
+                @orig_lang
+              else
+                Rouge::Lexer.find_fancy(lang) || @orig_lang
+              end
     end
 
     # :reek:NilCheck

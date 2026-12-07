@@ -9,7 +9,7 @@ module Colora
 
     # Markdown plug
     # :reek:TooManyStatements
-    # rubocop:disable Metrics
+    # rubocop:disable-next Metrics
     def markdown(line)
       txt = nil
       case line
@@ -24,6 +24,5 @@ module Colora
       end
       txt
     end
-    # rubocop:enable Metrics
   end
 end

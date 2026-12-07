@@ -84,7 +84,7 @@ module Colora
     end
 
     def pre_process(line)
-      # rubocop:disable Lint/DuplicateBranch
+      # rubocop:disable-next Lint/DuplicateBranch
       case line.rstrip
       when '', '+', '-', '---', %r{^[-+][-+][-+] [\w./]}
         line
@@ -93,7 +93,6 @@ module Colora
       else
         line
       end
-      # rubocop:enable Lint/DuplicateBranch
     end
 
     def populate_edits
