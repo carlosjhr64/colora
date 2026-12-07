@@ -1,5 +1,10 @@
-TODO.*
+/TODO.*
 *.swp
-pkg
-tags
-tmp
+/pkg/*.gem
+!/pkg/README.md
+/tags
+tmp/*
+!tmp/README.md
+/.cache
+/.config
+/wiki

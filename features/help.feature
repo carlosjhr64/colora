@@ -1,5 +1,5 @@
 @help
-Feature: Testing colora help
+Feature: Testing colora help option
 
   Background:
     * Given command "./bin/colora"
@@ -9,16 +9,22 @@ Feature: Testing colora help
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
+    * Then header is "## colora ##"
+    * Then stdout includes "Usage:"
 
   Scenario: -h
     * Given option "-h"
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
+    * Then header is "## colora ##"
+    * Then stdout includes "Usage:"
 
-  # HelpParser checks for errors when both flags are set
+  # Setting both -h and --help triggers HelpParser's validation
   Scenario: -h --help
     * Given option "-h --help"
     * When we run command
     * Then exit status is "0"
     * Then stderr is ""
+    * Then header is "## colora ##"
+    * Then stdout includes "Usage:"

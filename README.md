@@ -99,7 +99,7 @@ Known themes:
 ```
 ## LICENSE
 
-Copyright (c) 2025 CarlosJHR64
+Copyright (c) 2026 CarlosJHR64
 
 Permission is hereby granted, free of charge,
 to any person obtaining a copy of this software and
