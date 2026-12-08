@@ -55,6 +55,7 @@ bold
 by_flag
 changed
 chomp
+class
 close
 cma
 cmb
@@ -226,8 +227,6 @@ require
 require_relative
 reset
 reset_all
-reset_lang_by_filename
-reset_lang_by_source
 reset_lexer
 reverse
 rstrip
