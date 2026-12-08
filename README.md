@@ -23,6 +23,7 @@ $ colora ./README.md     # Color outputs file
 $ cat README.md | colora # Colorizing filter
 $ colora --git lib       # Git-diff with target
 $ colora                 # Git-diff default
+$ colora --diff afile bfile # diff files
 ```
 ## GIT-DIFF FILTERING
 
@@ -51,9 +52,8 @@ Additional features:
 
 * Swap tabs with tab symbol
 * Switch to a different theme(as provided by Rouge)
-* `colora --git <\\h+..\\h+>` will run `git-diff` on the given hex digests
-* `colora --git <\\d>` will diff to the nth(zero indexed) back commit
-* `colora --git <\\d>..<\\d>` will run `git-diff` on the given commit range(going back)
+* `colora --git=<\\h+-\\h+>` will run `git-diff` on the given hex digests
+* `colora --git=<\\d>` will diff to the nth(zero indexed) back commit
 
 ## HELP
 ```console
@@ -61,39 +61,43 @@ $ colora --help #>>
 ## colora ##
 Usage:
   colora [:options+] [<file=FILE>]
+  colora :diff [:options+] <afile=FILE> <bfile=FILE>
+  colora :git [:options+] [<files=FILE>+]
+  colora :man
 Options:
-  -q --quiet
+  -q --quiet     	 No context
   --in           	 in lines, skip out lines
   --out          	 out lines, skip in lines
   -c --code      	 Show only new(changed) code
   -C --comment   	 Show only new(changed) comments
   -d --dupcode   	 Show only duplicate code
   -D --dupcomment	 Show only duplicate comments
-  -G --git       	 Run git-diff
-  -t --tab       	 Swap tab with ⇥ # UTF-8
-  --theme=NAME   	 Rouge theme(default: github)
-  --lang=NAME    	 Language being diffed(default: ruby)
   --on=REGEXP    	 Start showing lines at this regexp
   --off=REGEXP   	 Stop showing lines at this regexp
+  -t --tab       	 Swap tab with ⇥ # UTF-8
+  --lang=NAME    	 Language being diffed(default: ruby)
+  --theme=NAME   	 Rouge theme(default: github)
   --fuzzy=FUZZY  	 Fuzzy match threshold (default: 0.618)
+Git:
+  --git=COMMIT 0 	 Run git-diff
+Diff:
+  --diff         	 Run diff
+Man:
+  --man          	 Get man-page
 Types:
-  FILE    /^[-\w\.\/]+$/
-  NAME    /^[\d.a-z_]+$/
-  REGEXP  /^\S+$/
-  FUZZY   /^0.\d+$/
+  FILE    /\A(\/?[\w.][\w.-]*)+\/?\z/
+  COMMIT  /\A[\da-f]+([:-][\da-f]+)?\z/
+  NAME    /\A[\d.a-z_]+\z/
+  REGEXP  /\A\S+\z/
+  FUZZY   /\A0.\d+\z/
 Exclusive:
   in out
   code comment dupcode dupcomment
-# Notes: #
-When no FILE is given and STDIN in a TTY, git-diff is run.
-Known themes:
-  base16 base16.monokai base16.solarized bw
-  colorful
-  github gruvbox
-  igorpro
-  magritte molokai monokai monokai.sublime
-  pastie
-  thankful_eyes tulip
+  diff git man
+## Notes
+Themes:
+base16 base16.monokai base16.solarized bw colorful github gruvbox igorpro
+magritte molokai monokai monokai.sublime pastie thankful_eyes tulip
 ```
 ## LICENSE
 
