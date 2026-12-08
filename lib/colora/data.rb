@@ -3,126 +3,123 @@
 # Colora namespace.
 module Colora
   # Data class for processing git-diff lines.
-  # :reek:DuplicateMethodCall :reek:UncommunicativeVariableName
-  # :reek:TooManyStatements
   class Data
-    def self.split(line)
-      case line[1..]
-      when /^\s*#/
-        [line[0], nil, line[1..]]
-      when %r{^(.*?)(\s*#[^`'")/\}\]]*)$}
-        [line[0], $LAST_MATCH_INFO[1], $LAST_MATCH_INFO[2]]
-      else
-        [line[0], line[1..], nil]
-      end
-      # [flag, code, comment]
-    end
-
-    # :reek:NilCheck
-    def self.update(hash, key, flag)
-      k = key.strip
-      hash[k] = case hash[k]
-                when nil
-                  flag # added or removed
-                when 'd', 't', flag
-                  'd' # duplicate
-                else
-                  't' # touched
-                end
-    end
-
-    def self.reflag(flag)
-      if flag == '-'
-        '-'
-      else
-        flag == '+' ? '+' : flag
-      end
-    end
-
     attr_reader :lines
 
     def initialize(lines)
-      @lines = []
       @codes = {}
       @comments = {}
-      @edits = Set.new
-      populate_lines(lines)
-      populate_edits
-      @lines.each do |line|
-        next unless line.is_a?(Array)
-
-        post_process line
-      end
+      parsed = lines.map { pre_process(it) }
+      @edits = EditMatcher.new(@codes).edits
+      @lines = parsed.map { it.is_a?(Array) ? annotate(it) : it }
     end
 
     private
 
-    def flag_code_comment(line)
-      flag, code, comment = Data.split(line)
-      f = Data.reflag(flag)
-      Data.update(@codes, code, f) if code
-      Data.update(@comments, comment, f) if comment
-      [flag, code, comment]
+    def tag_comment(comment)
+      return unless comment
+
+      [@comments[comment.strip], comment]
     end
 
-    def populate_lines(lines)
-      while (line = lines.shift)
-        @lines << pre_process(line)
-      end
+    def annotate(entry)
+      flag, code, comment = entry
+      [flag, tag_code(code), tag_comment(comment)]
     end
 
-    # :reek:FeatureEnvy
-    def post_process(line)
-      if (code = line[1]&.strip)
-        flag = @edits.include?(code) ? 'e' : @codes[code]
-        line[1] = [flag, line[1]]
-      end
-      if (comment = line[2]&.strip)
-        flag = @comments[comment]
-        line[2] = [flag, line[2]]
-      end
+    def tag_code(code)
+      return unless code
+
+      trimmed = code.strip
+      [@edits.include?(trimmed) ? 'e' : @codes[trimmed], code]
     end
 
     def pre_process(line)
-      # rubocop:disable-next Lint/DuplicateBranch
-      case line.rstrip
-      when '', '+', '-', '---', %r{^[-+][-+][-+] [\w./]}
-        line
-      when /^[-+<>]/
-        flag_code_comment(line)
-      else
-        line
-      end
+      Parser.diff_entry?(line) ? flag_code_comment(line) : line
     end
 
-    def populate_edits
-      partners.sort_by(&:last).reverse.each do |a, b, _|
-        next if @edits.include?(a) || @edits.include?(b)
-
-        @edits.add(a)
-        @edits.add(b)
-      end
-    end
-
-    # :reek:NestedIterators
-    def partners
-      partners = []
-      short, long, jarrow = short_long_jarrow
-      short.each do |a|
-        long.each do |b|
-          d = jarrow.getDistance(a, b)
-          partners.push([a, b, d]) if d > Config.fuzzy
-        end
-      end
-      partners
-    end
-
-    def short_long_jarrow
-      jarrow = FuzzyStringMatch::JaroWinkler.create(:pure) # Need pure for UTF-8
-      removed = @codes.select { |_, flag| '-<'.include? flag }.keys
-      added   = @codes.select { |_, flag| '+>'.include? flag }.keys
-      short, long = [removed, added].sort_by(&:length)
-      [short, long, jarrow]
+    def flag_code_comment(line)
+      flag, code, comment = Parser.split(line)
+      Parser.update(@codes, code, flag) if code
+      Parser.update(@comments, comment, flag) if comment
+      [flag, code, comment]
     end
   end
+
+  # Diff line classification, splitting, and flag tracking.
+  # rubocop:disable-next Style/ClassAndModuleChildren
+  module Data::Parser
+    SIDE_COMMENT = %r{\A(.*?)(\s*#[^`'")/\}\]]*)\z}
+    SKIP_EXACT = ['', '+', '-', '---'].freeze
+    HEADER_LINE = %r{\A[-+]{3} [\w./]}
+
+    def self.diff_entry?(line)
+      trimmed = line.rstrip
+      return false if SKIP_EXACT.include?(trimmed)
+      return false if trimmed.match?(HEADER_LINE)
+
+      trimmed.match?(/\A[-+<>]/)
+    end
+
+    def self.update(hash, key, flag)
+      trimmed = key.strip
+      hash[trimmed] = next_flag(hash[trimmed], flag)
+    end
+
+    def self.split(line)
+      flag = line[0]
+      body = line[1..]
+      if body.match?(/\A\s*#/)
+        [flag, nil, body]
+      elsif (match = SIDE_COMMENT.match(body))
+        [flag, match[1], match[2]]
+      else
+        [flag, body, nil]
+      end
+    end
+
+    def self.next_flag(existing, flag)
+      return flag unless existing
+      return 'd' if ['d', 't', flag].include?(existing)
+
+      't'
+    end
+    private_class_method :next_flag
+  end
+  Data.private_constant :Parser
+
+  # Pairs similar removed and added code lines via Jaro-Winkler distance.
+  # rubocop:disable-next Style/ClassAndModuleChildren
+  class Data::EditMatcher
+    def initialize(codes)
+      @codes = codes
+      @edits = Set.new
+      # Pure implementation required for UTF-8 strings.
+      @jarrow = FuzzyStringMatch::JaroWinkler.create(:pure)
+    end
+
+    def edits
+      scored_pairs.sort_by(&:last).reverse_each do |left, right, _|
+        next if @edits.include?(left) || @edits.include?(right)
+
+        @edits.merge([left, right])
+      end
+      @edits
+    end
+
+    private
+
+    def select_codes(markers)
+      @codes.select { |_, flag| markers.include?(flag) }.keys
+    end
+
+    def scored_pairs
+      short, long = [select_codes('-<'), select_codes('+>')].sort_by(&:length)
+      short.product(long).filter_map do |left, right|
+        distance = @jarrow.getDistance(left, right)
+        [left, right, distance] if distance > Config.fuzzy
+      end
+    end
+  end
+  Data.private_constant :EditMatcher
 end
