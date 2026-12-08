@@ -43,19 +43,6 @@ module Colora
 
     # category: configure_mode
 
-    # :reek:BooleanParameter
-    # :reek:ControlParameter
-    def file_check!(filename, dir: false)
-      unless File.exist?(filename)
-        raise Colora::Error, "Does not exist: #{filename}"
-      end
-      return if File.file?(filename)
-      raise Colora::Error, "Not a file: #{filename}" unless dir
-      return if File.directory?(filename)
-
-      raise Colora::Error, "Not a file or directory: #{filename}"
-    end
-
     def get_commit(short, history)
       commit = if short.match?(/\A\d\s/)
                  history[short.to_i]
@@ -74,40 +61,16 @@ module Colora
       [cma, cmb]
     end
 
-    def commit_override
-      cma, cmb = commit.split(':')
-      cma, cmb = get_commits(a, b) if a.length < 4 || (b && b.length < 4)
-      self.commit = cmb ? "#{cma} #{cmb}" : cma
-    end
-
-    # :reek:TooManyStatements
-    def configure_git(options)
-      self.mode = :git
-      self.commit = options.commit
-      self.files = options.files || []
-      files.each { file_check!(it, dir: true) }
-      commit_override if commit
-    end
-
-    def configure_diff(options)
-      self.mode = :diff
-      file_check!(self.afile = options.afile)
-      file_check!(self.bfile = options.bfile)
-    end
-
-    def configure_file(options)
-      self.mode = :file
-      file_check!(self.file = options.file)
-    end
-
     def configure_tty
       self.mode = :git
       self.files = []
       self.commit = ''
     end
 
-    def configure_stdin
-      self.mode = :stdin
+    def commit_override
+      cma, cmb = commit.split(':')
+      cma, cmb = get_commits(a, b) if a.length < 4 || (b && b.length < 4)
+      self.commit = cmb ? "#{cma} #{cmb}" : cma
     end
 
     def configure_mode(options)
@@ -119,25 +82,44 @@ module Colora
       end
     end
 
+    def configure_stdin
+      self.mode = :stdin
+    end
+
+    # :reek:TooManyStatements
+    def configure_git(options)
+      self.mode = :git
+      self.commit = options.commit
+      self.files = options.files || []
+      files.each { file_check!(it, dir: true) }
+      commit_override if commit
+    end
+
+    def configure_file(options)
+      self.mode = :file
+      file_check!(self.file = options.file)
+    end
+
+    def configure_diff(options)
+      self.mode = :diff
+      file_check!(self.afile = options.afile)
+      file_check!(self.bfile = options.bfile)
+    end
+
+    # :reek:BooleanParameter
+    # :reek:ControlParameter
+    def file_check!(filename, dir: false)
+      unless File.exist?(filename)
+        raise Colora::Error, "Does not exist: #{filename}"
+      end
+      return if File.file?(filename)
+      raise Colora::Error, "Not a file: #{filename}" unless dir
+      return if File.directory?(filename)
+
+      raise Colora::Error, "Not a file or directory: #{filename}"
+    end
+
     # category: configure_options
-
-    def filters_overrides
-      self.code = context if code
-      self.comment = context if comment
-      self.dupcode = context if dupcode
-      self.dupcomment = context if dupcomment
-    end
-
-    def configure_filters
-      FILTERS.each { self[it] = options.send("#{it}?") }
-      filters_overrides
-    end
-
-    def configure_defauted
-      self.theme = options.theme || 'github'
-      self.lang = options.lang || 'ruby'
-      self.fuzzy = options.fuzzy || 0.618034
-    end
 
     def configure_options(options)
       configure_defaulted
@@ -146,7 +128,24 @@ module Colora
       self.off = options.off
       configure_filters
     end
-  end
 
+    def configure_defaulted
+      self.theme = options.theme || 'github'
+      self.lang = options.lang || 'ruby'
+      self.fuzzy = options.fuzzy || 0.618034
+    end
+
+    def configure_filters
+      FILTERS.each { self[it] = options.send("#{it}?") }
+      filters_overrides
+    end
+
+    def filters_overrides
+      self.code = context if code
+      self.comment = context if comment
+      self.dupcode = context if dupcode
+      self.dupcomment = context if dupcomment
+    end
+  end
   Config = Struct::Config.new
 end
