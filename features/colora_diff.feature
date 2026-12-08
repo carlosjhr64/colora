@@ -2,8 +2,9 @@
 Feature: Testing colora diff output
 
   Background:
-    * Given command "diff -u ./features/fixtures/a.txt ./features/fixtures/b.txt | ./bin/colora"
+    * Given command "./bin/colora"
       
-  Scenario: No options
+  Scenario: Diff files a and b
+    * Given option "--diff ./features/fixtures/a.txt ./features/fixtures/b.txt"
     * When we run command
     * Then stdout is fixture 'ab.diff'
