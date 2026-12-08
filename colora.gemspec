@@ -41,6 +41,7 @@ Gem::Specification.new do |s|
   s.add_runtime_dependency 'ostruct', '~> 0.6', '>= 0.6.3'
   s.add_runtime_dependency 'paint', '~> 2.3', '>= 2.3.0'
   s.add_runtime_dependency 'rouge', '~> 5.1', '>= 5.1.0'
+  s.requirements << 'diff: 3.8'
   s.requirements << 'git: 2.39'
   s.required_ruby_version = '~> 4.0', '>= 4.0.0'
 end
