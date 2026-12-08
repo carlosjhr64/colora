@@ -110,6 +110,7 @@ flag_code_comment
 flags
 float
 format
+formatted
 formatter
 freeze
 fuzzy

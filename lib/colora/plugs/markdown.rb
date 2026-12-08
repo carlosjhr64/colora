@@ -3,26 +3,16 @@
 # Colora namespace
 module Colora
   # Lines namespace
-  # :reek:DuplicateMethodCall
   class Lines
     plugins.push :markdown
 
-    # Markdown plug
-    # :reek:TooManyStatements
-    # rubocop:disable-next Metrics
+    # Format a Markdown line, switching lexers on fenced code blocks.
     def markdown(line)
-      txt = nil
-      case line
-      when /^```(\w+)$/
-        txt = format(line)
-        reset_lexer($LAST_MATCH_INFO[1])
-      when /^```$/
-        reset_lexer
-        txt = format(line)
-      else
-        txt = format(line)
-      end
-      txt
+      reset_lexer if line == '```'
+      formatted = format(line)
+      lang = line[/\A```(\w+)\z/, 1]
+      reset_lexer(lang) if lang
+      formatted
     end
   end
 end
