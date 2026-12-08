@@ -3,125 +3,48 @@
 # wile: os `git`
 
 # Configuration file.
-# rubocop:disable-next Metrics/ModuleLength
-# :reek:TooManyConstants
 module Colora
-  MODES = %i[stdin file diff git].freeze
-  ARGS = %i[file afile bfile commit files].freeze
-  FILTERS = %i[quiet in out code comment dupcode dupcomment].freeze
-  OPTIONS = %i[on off tab lang theme fuzzy].freeze
-  CODES = %i[context deleted replaced duplicated edited inserted touched].freeze
+  # Runtime configuration struct fields.
+  Configuration = Struct.new(
+    :mode,
+    :file, :afile, :bfile, :commit, :files,
+    :quiet, :in, :out, :code, :comment, :dupcode, :dupcomment,
+    :on, :off, :tab, :lang, :theme, :fuzzy,
+    :context, :deleted, :replaced, :duplicated, :edited, :inserted, :touched
+  )
 
-  Struct.new('Config', :mode, *ARGS, *FILTERS, *OPTIONS, *CODES) do
+  # Runtime configuration values and CLI option loader.
+  class Configuration
+    COLORS = {
+      context: %i[gray default],
+      deleted: %i[red default],
+      replaced: %i[magenta default],
+      duplicated: %i[cyan default],
+      edited: %i[black default],
+      inserted: %i[green default],
+      touched: %i[blue default]
+    }.freeze
+
+    FILTERS = %i[quiet in out code comment dupcode dupcomment].freeze
+    OVERRIDE_FILTERS = %i[code comment dupcode dupcomment].freeze
+
     def get(*keys)
-      keys.each do |key|
-        next unless (value = self[key])
-
-        return value
-      end
-      nil
+      keys.filter_map { self[it] }.first
     end
 
     def configure(options)
-      configure_colors
+      COLORS.each { |key, value| self[key] = value }
       configure_mode(options)
       configure_options(options)
     end
 
     private
 
-    # :reek:TooManyStatements
-    def configure_colors
-      self.context    = %i[gray default]
-      self.deleted    = %i[red default]
-      self.replaced   = %i[magenta default]
-      self.duplicated = %i[cyan default]
-      self.edited     = %i[black default]
-      self.inserted   = %i[green default]
-      self.touched    = %i[blue default]
+    def configure_defaulted(options)
+      self.theme = options.theme || 'github'
+      self.lang = options.lang || 'ruby'
+      self.fuzzy = options.fuzzy || 0.618034
     end
-
-    # category: configure_mode
-
-    def get_commit(short, history)
-      commit = if short.match?(/\A\d\z/)
-                 history[short.to_i]
-               else
-                 history.find { it.start_with? short }
-               end
-      raise "Commit not found: #{short}" unless commit
-
-      commit
-    end
-
-    def get_commits(cma, cmb)
-      history = `git log --format='%h' -n 100`.lines.map(&:chomp)
-      cma = get_commit(cma, history) if cma.length < 4
-      cmb = get_commit(cmb, history) if cmb && cmb.length < 4
-      [cma, cmb]
-    end
-
-    def configure_tty
-      self.mode = :git
-      self.files = []
-      self.commit = ''
-    end
-
-    def commit_override
-      cma, cmb = commit.split(/[:-]/)
-      if cma.length < 4 || (cmb && cmb.length < 4)
-        cma, cmb = get_commits(cma, cmb)
-      end
-      self.commit = cmb ? "#{cma} #{cmb}" : cma
-    end
-
-    def configure_mode(options)
-      if options.git? then configure_git(options)
-      elsif options.diff? then configure_diff(options)
-      elsif options.file? then configure_file(options)
-      elsif $stdin.tty? then configure_tty
-      else configure_stdin
-      end
-    end
-
-    def configure_stdin
-      self.mode = :stdin
-    end
-
-    # :reek:TooManyStatements
-    def configure_git(options)
-      self.mode = :git
-      self.commit = options.git # Defaulted to 0 by HelpParser
-      self.files = options.files || []
-      files.each { file_check!(it, dir: true) }
-      commit_override
-    end
-
-    def configure_file(options)
-      self.mode = :file
-      file_check!(self.file = options.file)
-    end
-
-    def configure_diff(options)
-      self.mode = :diff
-      file_check!(self.afile = options.afile)
-      file_check!(self.bfile = options.bfile)
-    end
-
-    # :reek:BooleanParameter
-    # :reek:ControlParameter
-    def file_check!(filename, dir: false)
-      unless File.exist?(filename)
-        raise Colora::Error, "Does not exist: #{filename}"
-      end
-      return if File.file?(filename)
-      raise Colora::Error, "Not a file: #{filename}" unless dir
-      return if File.directory?(filename)
-
-      raise Colora::Error, "Not a file or directory: #{filename}"
-    end
-
-    # category: configure_options
 
     def configure_options(options)
       configure_defaulted(options)
@@ -131,23 +54,89 @@ module Colora
       configure_filters(options)
     end
 
-    def configure_defaulted(options)
-      self.theme = options.theme || 'github'
-      self.lang = options.lang || 'ruby'
-      self.fuzzy = options.fuzzy || 0.618034
-    end
-
     def configure_filters(options)
       FILTERS.each { self[it] = options.send("#{it}?") }
-      filters_overrides
+      OVERRIDE_FILTERS.each { self[it] = context if self[it] }
     end
 
-    def filters_overrides
-      self.code = context if code
-      self.comment = context if comment
-      self.dupcode = context if dupcode
-      self.dupcomment = context if dupcomment
+    def configure_tty
+      self.mode = :git
+      self.files = []
+      self.commit = ''
+    end
+
+    def configure_mode(options)
+      if options.git? then configure_git(options)
+      elsif options.diff? then configure_diff(options)
+      elsif options.file? then configure_file(options)
+      elsif $stdin.tty? then configure_tty
+      else self.mode = :stdin
+      end
+    end
+
+    def configure_diff(options)
+      self.mode = :diff
+      PathCheck.file!(self.afile = options.afile)
+      PathCheck.file!(self.bfile = options.bfile)
+    end
+
+    def configure_file(options)
+      self.mode = :file
+      PathCheck.file!(self.file = options.file)
+    end
+
+    def configure_git(options)
+      self.mode = :git
+      self.commit = CommitResolver.resolve(options.git)
+      self.files = options.files || []
+      files.each { PathCheck.path!(it) }
     end
   end
-  Config = Struct::Config.new
+  private_constant :Configuration
+
+  # Resolves short commit indices or hash prefixes via git log.
+  module CommitResolver
+    def self.resolve(spec)
+      refs = spec.split(/[:-]/)
+      refs = expand_refs(refs) if refs.any? { it.length < 4 }
+      refs.join(' ')
+    end
+
+    def self.expand_refs(refs)
+      history = `git log --format='%h' -n 100`.lines.map(&:chomp)
+      refs.map { it.length < 4 ? lookup(it, history) : it }
+    end
+    private_class_method :expand_refs
+
+    def self.lookup(short, history)
+      commit = if short.match?(/\A\d\z/)
+                 history[short.to_i]
+               else
+                 history.find { it.start_with?(short) }
+               end
+      raise "Commit not found: #{short}" unless commit
+
+      commit
+    end
+    private_class_method :lookup
+  end
+  private_constant :CommitResolver
+
+  # Validates CLI file and directory arguments.
+  module PathCheck
+    def self.file!(path)
+      raise Error, "Does not exist: #{path}" unless File.exist?(path)
+      raise Error, "Not a file: #{path}" unless File.file?(path)
+    end
+
+    def self.path!(path)
+      raise Error, "Does not exist: #{path}" unless File.exist?(path)
+      return if File.file?(path) || File.directory?(path)
+
+      raise Error, "Not a file or directory: #{path}"
+    end
+  end
+  private_constant :PathCheck
+
+  Config = Configuration.new
 end

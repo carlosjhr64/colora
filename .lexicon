@@ -1,10 +1,11 @@
-ARGS
 Array
-CODES
 CODE_COLORS
+COLORS
 COMMENT_COLORS
 Colora
+CommitResolver
 Config
+Configuration
 Data
 Diff
 EditMatcher
@@ -24,11 +25,11 @@ Lexer
 Lexers
 Lines
 MARKER_COLORS
-MODES
 Markdown
-OPTIONS
+OVERRIDE_FILTERS
 Paint
 Parser
+PathCheck
 ROOT
 Regexp
 Rouge
@@ -49,6 +50,7 @@ __dir__
 added
 afile
 annotate
+any
 args
 attr_reader
 bfile
@@ -61,8 +63,6 @@ changed
 chomp
 class
 close
-cma
-cmb
 code
 code_flag
 code_pair
@@ -72,10 +72,8 @@ comment
 comment_pair
 comments
 commit
-commit_override
 compact
 configure
-configure_colors
 configure_defaulted
 configure_diff
 configure_file
@@ -83,7 +81,6 @@ configure_filters
 configure_git
 configure_mode
 configure_options
-configure_stdin
 configure_tty
 context
 create
@@ -94,7 +91,6 @@ default_lang
 deleted
 diff
 diff_entry
-dir
 directory
 distance
 dup
@@ -113,16 +109,14 @@ exist
 existing
 exit
 expand_path
+expand_refs
 extname
 file
-file_check
-filename
 files
 filter
 filter_map
 filtered
 filtered_diff
-filters_overrides
 find
 find_fancy
 first
@@ -145,8 +139,6 @@ freeze
 fuzzy
 get
 getDistance
-get_commit
-get_commits
 git
 gray
 green
@@ -182,6 +174,7 @@ lexer_by_source
 line
 lines
 long
+lookup
 magenta
 man
 map
@@ -227,6 +220,7 @@ read
 read_lines
 readlines
 red
+refs
 removed
 replaced
 require
@@ -234,6 +228,7 @@ require_relative
 reset
 reset_all
 reset_lexer
+resolve
 reverse_each
 right
 rstrip
@@ -247,6 +242,7 @@ short
 slot
 sort_by
 source
+spec
 split
 start_with
 stdin
