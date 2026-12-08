@@ -46,6 +46,11 @@ options = Colora.parse_argv(<<~HELP)
   magritte molokai monokai monokai.sublime pastie thankful_eyes tulip
 HELP
 
+if options.man?
+  Colora.man
+  exit
+end
+
 begin
   Colora.run(options)
 rescue Colora::Error => e

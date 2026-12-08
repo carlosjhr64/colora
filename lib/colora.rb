@@ -2,6 +2,7 @@
 
 # Colora colorizes output to the terminal.
 module Colora
+  ROOT = File.expand_path('..', __dir__)
   VERSION = '2.0.261208'
 
   # Colora::Error for raised exceptions in Colora.
@@ -24,6 +25,16 @@ module Colora
     Lines.new.each do |line|
       line.gsub!("\t", '⇥') if Config.tab # UTF-8
       puts line # Puts Colora::Lines
+    end
+  end
+
+  def self.man
+    path = File.join(Colora::ROOT, 'man/colora.1')
+    if $stdout.tty? && File.file?(path)
+      exec('man', '-l', path)
+    else
+      path = File.join(Colora::ROOT, 'man/colora.md')
+      puts File.read(path) if File.exist?(path)
     end
   end
 end

@@ -20,6 +20,7 @@ MODES
 Markdown
 OPTIONS
 Paint
+ROOT
 Regexp
 Rouge
 Ruby33
@@ -31,6 +32,7 @@ Terminal256
 Theme
 VERSION
 _
+__dir__
 a
 add
 added
@@ -87,7 +89,10 @@ each
 edited
 edits
 empty
+exec
 exist
+exit
+expand_path
 extname
 f
 file
@@ -165,6 +170,7 @@ out
 pad
 parse_argv
 partners
+path
 plugins
 popen
 populate_edits
@@ -177,6 +183,7 @@ push
 puts
 quiet
 raise
+read
 readlines
 red
 reflag
