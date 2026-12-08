@@ -67,10 +67,30 @@ module Colora
 
     private
 
-    def format_flag(kind, code_flag)
-      unchanged, normal, changed = FLAGS[kind]
-      prefix = [unchanged, nil].include?(code_flag) ? normal : changed
-      @styler.format(prefix, Config[MARKER_COLORS[kind]])
+    def format_header(line)
+      @styler.lang_by_filename(line[%r{\A[-+]{3} ([\w./]\S*)}, 1])
+      @styler.format(line, :bold)
+    end
+
+    def format_string(line)
+      case line
+      when '-', '<' then @styler.format(line, Config.deleted)
+      when '+', '>' then @styler.format(line, Config.inserted)
+      when %r{\A[-+]{3} ([\w./]\S*)} then format_header(line)
+      else format_other(line)
+      end
+    end
+
+    def format_other(line)
+      shebang = line.match?(/\A\s*#!/)
+      @styler.lang_by_source(line) if shebang
+      return if Config.quiet
+
+      if !shebang && line.start_with?(' ')
+        @styler.format(" #{line}", Config.context)
+      else
+        @styler.format(line)
+      end
     end
 
     def format_entry(line)
@@ -86,6 +106,12 @@ module Colora
       ].join
     end
 
+    def format_flag(kind, code_flag)
+      unchanged, normal, changed = FLAGS[kind]
+      prefix = [unchanged, nil].include?(code_flag) ? normal : changed
+      @styler.format(prefix, Config[MARKER_COLORS[kind]])
+    end
+
     def format_part(text, by_flag, flag)
       keys = by_flag.values_at(flag, :default).compact.first
       @styler.format(text, Config.get(*keys))
@@ -96,32 +122,6 @@ module Colora
       return '' unless comment && !comment.empty?
 
       format_part(comment, COMMENT_COLORS[kind], flag)
-    end
-
-    def format_string(line)
-      case line
-      when '-', '<' then @styler.format(line, Config.deleted)
-      when '+', '>' then @styler.format(line, Config.inserted)
-      when %r{\A[-+]{3} ([\w./]\S*)} then format_header(line)
-      else format_other(line)
-      end
-    end
-
-    def format_header(line)
-      @styler.lang_by_filename(line[%r{\A[-+]{3} ([\w./]\S*)}, 1])
-      @styler.format(line, :bold)
-    end
-
-    def format_other(line)
-      shebang = line.match?(/\A\s*#!/)
-      @styler.lang_by_source(line) if shebang
-      return if Config.quiet
-
-      if !shebang && line.start_with?(' ')
-        @styler.format(" #{line}", Config.context)
-      else
-        @styler.format(line)
-      end
     end
   end
   Lines.private_constant :Diff
