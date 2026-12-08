@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# wile: os `git`
+# wile: os `git,diff`
 
 # Colora namespace
 module Colora
@@ -123,9 +123,9 @@ module Colora
     # :reek:TooManyStatements
     def each
       @lines.each do |line|
+        txt = txt_formatter(line)
         next if filtered?(line)
 
-        txt = txt_formatter(line)
         yield txt if txt
       end
       reset_lexer
