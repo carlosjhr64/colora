@@ -167,20 +167,20 @@ module Colora
       @current = @orig.dup
     end
 
-    def reset(slot, name = nil)
-      @current[slot] = (name && Rouge::Lexer.find_fancy(name)) || @orig[slot]
-    end
-
-    def reset_all
-      @current = @orig.dup
-    end
-
     def lang_by_filename(file)
       @current[:lang] = Rouge::Lexer.guess_by_filename(file)
     end
 
     def lang_by_source(source)
       @current[:lang] = Rouge::Lexer.guess_by_source(source)
+    end
+
+    def reset(slot, name = nil)
+      @current[slot] = (name && Rouge::Lexer.find_fancy(name)) || @orig[slot]
+    end
+
+    def reset_all
+      @current = @orig.dup
     end
 
     def format(line, color = nil)
