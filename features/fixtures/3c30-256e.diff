@@ -1,0 +1,152 @@
+[38;5;25;01mdiff --git a/lib/colora/configure.rb b/lib/colora/configure.rb[39;00m
+[38;5;25;01mindex 6ef058d..b7a090d 100644[39;00m
+[1m--- a/lib/colora/configure.rb[0m
+[1m+++ b/lib/colora/configure.rb[0m
+[38;5;235m@@ -43,19 +43,6 @@ module Colora[39m
+[37;49m  [0m
+[37;49m      # category: configure_mode[0m
+[37;49m  [0m
+[31;49m- [0m[35;49m[0m[35;49m    # :reek:BooleanParameter[0m
+[31;49m- [0m[35;49m[0m[35;49m    # :reek:ControlParameter[0m
+[31;49m< [0m[35;49m    def file_check!(filename, dir: false)[0m
+[31;49m< [0m[35;49m      unless File.exist?(filename)[0m
+[31;49m< [0m[35;49m        raise Colora::Error, "Does not exist: #{filename}"[0m
+[31;49m< [0m[35;49m      end[0m
+[31;49m< [0m[35;49m      return if File.file?(filename)[0m
+[31;49m< [0m[35;49m      raise Colora::Error, "Not a file: #{filename}" unless dir[0m
+[31;49m< [0m[35;49m      return if File.directory?(filename)[0m
+[31;49m-[0m
+[31;49m< [0m[35;49m      raise Colora::Error, "Not a file or directory: #{filename}"[0m
+[31;49m< [0m[35;49m    end[0m
+[31;49m-[0m
+[37;49m      def get_commit(short, history)[0m
+[37;49m        commit = if short.match?(/\A\d\s/)[0m
+[37;49m                   history[short.to_i][0m
+[38;5;235m@@ -74,12 +61,31 @@ module Colora[39m
+[37;49m        [cma, cmb][0m
+[37;49m      end[0m
+[37;49m  [0m
+[32;49m> [0m[34;49m    def configure_tty[0m
+[32;49m> [0m[34;49m      self.mode = :git[0m
+[32;49m> [0m[34;49m      self.files = [][0m
+[32;49m> [0m[34;49m      self.commit = ''[0m
+[32;49m> [0m[36;49m    end[0m
+[32;49m+[0m
+[37;49m      def commit_override[0m
+[37;49m        cma, cmb = commit.split(':')[0m
+[37;49m        cma, cmb = get_commits(a, b) if a.length < 4 || (b && b.length < 4)[0m
+[37;49m        self.commit = cmb ? "#{cma} #{cmb}" : cma[0m
+[37;49m      end[0m
+[37;49m  [0m
+[32;49m> [0m[34;49m    def configure_mode(options)[0m
+[32;49m> [0m[34;49m      if options.git? then configure_git(options)[0m
+[32;49m> [0m[34;49m      elsif options.diff? then configure_diff(options)[0m
+[32;49m> [0m[34;49m      elsif options.file? then configure_file(options)[0m
+[32;49m> [0m[34;49m      elsif $stdin.tty? then configure_tty[0m
+[32;49m> [0m[34;49m      else configure_stdin[0m
+[32;49m> [0m[36;49m      end[0m
+[32;49m> [0m[36;49m    end[0m
+[32;49m+[0m
+[32;49m> [0m[34;49m    def configure_stdin[0m
+[32;49m> [0m[34;49m      self.mode = :stdin[0m
+[32;49m> [0m[36;49m    end[0m
+[32;49m+[0m
+[37;49m      # :reek:TooManyStatements[0m
+[37;49m      def configure_git(options)[0m
+[37;49m        self.mode = :git[0m
+[38;5;235m@@ -89,64 +95,57 @@ module Colora[39m
+[37;49m        commit_override if commit[0m
+[37;49m      end[0m
+[37;49m  [0m
+[31;49m< [0m[35;49m    def configure_diff(options)[0m
+[31;49m< [0m[35;49m      self.mode = :diff[0m
+[31;49m< [0m[35;49m      file_check!(self.afile = options.afile)[0m
+[31;49m< [0m[35;49m      file_check!(self.bfile = options.bfile)[0m
+[31;49m< [0m[35;49m    end[0m
+[31;49m-[0m
+[37;49m      def configure_file(options)[0m
+[37;49m        self.mode = :file[0m
+[37;49m        file_check!(self.file = options.file)[0m
+[37;49m      end[0m
+[37;49m  [0m
+[31;49m< [0m[35;49m    def configure_tty[0m
+[31;49m< [0m[35;49m      self.mode = :git[0m
+[31;49m< [0m[35;49m      self.files = [][0m
+[31;49m< [0m[35;49m      self.commit = ''[0m
+[31;49m< [0m[35;49m    end[0m
+[31;49m-[0m
+[31;49m< [0m[35;49m    def configure_stdin[0m
+[31;49m< [0m[35;49m      self.mode = :stdin[0m
+[32;49m> [0m[34;49m    def configure_diff(options)[0m
+[32;49m> [0m[34;49m      self.mode = :diff[0m
+[32;49m> [0m[34;49m      file_check!(self.afile = options.afile)[0m
+[32;49m> [0m[34;49m      file_check!(self.bfile = options.bfile)[0m
+[37;49m      end[0m
+[37;49m  [0m
+[31;49m< [0m[35;49m    def configure_mode(options)[0m
+[31;49m< [0m[35;49m      if options.git? then configure_git(options)[0m
+[31;49m< [0m[35;49m      elsif options.diff? then configure_diff(options)[0m
+[31;49m< [0m[35;49m      elsif options.file? then configure_file(options)[0m
+[31;49m< [0m[35;49m      elsif $stdin.tty? then configure_tty[0m
+[31;49m< [0m[35;49m      else configure_stdin[0m
+[32;49m+ [0m[34;49m[0m[34;49m    # :reek:BooleanParameter[0m
+[32;49m+ [0m[34;49m[0m[34;49m    # :reek:ControlParameter[0m
+[32;49m> [0m[34;49m    def file_check!(filename, dir: false)[0m
+[32;49m> [0m[34;49m      unless File.exist?(filename)[0m
+[32;49m> [0m[34;49m        raise Colora::Error, "Does not exist: #{filename}"[0m
+[37;49m        end[0m
+[32;49m> [0m[34;49m      return if File.file?(filename)[0m
+[32;49m> [0m[34;49m      raise Colora::Error, "Not a file: #{filename}" unless dir[0m
+[32;49m> [0m[34;49m      return if File.directory?(filename)[0m
+[32;49m+[0m
+[32;49m> [0m[34;49m      raise Colora::Error, "Not a file or directory: #{filename}"[0m
+[37;49m      end[0m
+[37;49m  [0m
+[37;49m      # category: configure_options[0m
+[37;49m  [0m
+[31;49m< [0m[35;49m    def filters_overrides[0m
+[31;49m< [0m[35;49m      self.code = context if code[0m
+[31;49m< [0m[35;49m      self.comment = context if comment[0m
+[31;49m< [0m[35;49m      self.dupcode = context if dupcode[0m
+[31;49m< [0m[35;49m      self.dupcomment = context if dupcomment[0m
+[31;49m< [0m[35;49m    end[0m
+[31;49m-[0m
+[31;49m< [0m[35;49m    def configure_filters[0m
+[31;49m< [0m[35;49m      FILTERS.each { self[it] = options.send("#{it}?") }[0m
+[31;49m< [0m[35;49m      filters_overrides[0m
+[32;49m> [0m[34;49m    def configure_options(options)[0m
+[32;49m> [0m[34;49m      configure_defaulted[0m
+[32;49m> [0m[34;49m      self.tab = options.tab?[0m
+[32;49m> [0m[34;49m      self.on = options.on[0m
+[32;49m> [0m[34;49m      self.off = options.off[0m
+[32;49m> [0m[34;49m      configure_filters[0m
+[37;49m      end[0m
+[37;49m  [0m
+[31;49m< [0m[35;49m    def configure_defauted[0m
+[32;49m> [0m[30;49m    def configure_defaulted[0m
+[37;49m        self.theme = options.theme || 'github'[0m
+[37;49m        self.lang = options.lang || 'ruby'[0m
+[37;49m        self.fuzzy = options.fuzzy || 0.618034[0m
+[37;49m      end[0m
+[37;49m  [0m
+[31;49m< [0m[35;49m    def configure_options(options)[0m
+[31;49m< [0m[35;49m      configure_defaulted[0m
+[31;49m< [0m[35;49m      self.tab = options.tab?[0m
+[31;49m< [0m[35;49m      self.on = options.on[0m
+[31;49m< [0m[35;49m      self.off = options.off[0m
+[31;49m< [0m[35;49m      configure_filters[0m
+[32;49m> [0m[34;49m    def configure_filters[0m
+[32;49m> [0m[34;49m      FILTERS.each { self[it] = options.send("#{it}?") }[0m
+[32;49m> [0m[34;49m      filters_overrides[0m
+[37;49m      end[0m
+[31;49m< [0m[35;49m  end[0m
+[37;49m  [0m
+[32;49m> [0m[34;49m    def filters_overrides[0m
+[32;49m> [0m[34;49m      self.code = context if code[0m
+[32;49m> [0m[34;49m      self.comment = context if comment[0m
+[32;49m> [0m[34;49m      self.dupcode = context if dupcode[0m
+[32;49m> [0m[34;49m      self.dupcomment = context if dupcomment[0m
+[32;49m> [0m[36;49m    end[0m
+[32;49m> [0m[36;49m  end[0m
+[37;49m    Config = Struct::Config.new[0m
+[37;49m  end[0m

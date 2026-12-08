@@ -8,7 +8,8 @@ module Colora
   # rubocop:disable Metrics/ClassLength, Style/ClassVars
   # :reek:TooManyInstanceVariables :reek:TooManyMethods :reek:ClassVariable
   class Lines
-    # :reek:DuplicateMethodCall :reek:UtilityFunction
+    # rubocop:disable-next Metrics/MethodLength
+    # :reek:TooManyStatements :reek:DuplicateMethodCall
     def filehandle
       case Config.mode
       when :git

@@ -1,0 +1,77 @@
+[38;5;25;01mdiff --git a/lib/colora/configure.rb b/lib/colora/configure.rb[39;00m
+[38;5;25;01mindex b7a090d..3b45702 100644[39;00m
+[1m--- a/lib/colora/configure.rb[0m
+[1m+++ b/lib/colora/configure.rb[0m
+[38;5;235m@@ -44,18 +44,18 @@ module Colora[39m
+[37;49m      # category: configure_mode[0m
+[37;49m  [0m
+[37;49m      def get_commit(short, history)[0m
+[31;49m< [0m[35;49m      commit = if short.match?(/\A\d\s/)[0m
+[32;49m> [0m[30;49m      commit = if short.match?(/\A\d\z/)[0m
+[37;49m                   history[short.to_i][0m
+[37;49m                 else[0m
+[37;49m                   history.find { it.start_with? short }[0m
+[37;49m                 end[0m
+[31;49m< [0m[35;49m      raise "Commit not found: #{sort}" unless commit[0m
+[32;49m> [0m[30;49m      raise "Commit not found: #{short}" unless commit[0m
+[37;49m  [0m
+[37;49m        commit[0m
+[37;49m      end[0m
+[37;49m  [0m
+[37;49m      def get_commits(cma, cmb)[0m
+[31;49m< [0m[35;49m      history = `git log --format='%h %s' -n 100`.lines.map(&:chomp)[0m
+[32;49m> [0m[30;49m      history = `git log --format='%h' -n 100`.lines.map(&:chomp)[0m
+[37;49m        cma = get_commit(cma, history) if cma.length < 4[0m
+[37;49m        cmb = get_commit(cmb, history) if cmb && cmb.length < 4[0m
+[37;49m        [cma, cmb][0m
+[38;5;235m@@ -68,8 +68,10 @@ module Colora[39m
+[37;49m      end[0m
+[37;49m  [0m
+[37;49m      def commit_override[0m
+[31;49m< [0m[35;49m      cma, cmb = commit.split(':')[0m
+[31;49m< [0m[35;49m      cma, cmb = get_commits(a, b) if a.length < 4 || (b && b.length < 4)[0m
+[32;49m> [0m[30;49m      cma, cmb = commit.split(/[:-]/)[0m
+[32;49m+ [0m[32;49m      if cma.length < 4 || (cmb && cmb.length < 4)[0m
+[32;49m> [0m[30;49m        cma, cmb = get_commits(cma, cmb)[0m
+[32;49m+ [0m[32;49m      end[0m
+[37;49m        self.commit = cmb ? "#{cma} #{cmb}" : cma[0m
+[37;49m      end[0m
+[37;49m  [0m
+[38;5;235m@@ -89,10 +91,10 @@ module Colora[39m
+[37;49m      # :reek:TooManyStatements[0m
+[37;49m      def configure_git(options)[0m
+[37;49m        self.mode = :git[0m
+[31;49m< [0m[35;49m      self.commit = options.commit[0m
+[32;49m> [0m[30;49m      self.commit = options.git[0m[32;49m # Defaulted to 0 by HelpParser[0m
+[37;49m        self.files = options.files || [][0m
+[37;49m        files.each { file_check!(it, dir: true) }[0m
+[31;49m< [0m[35;49m      commit_override if commit[0m
+[32;49m> [0m[30;49m      commit_override[0m
+[37;49m      end[0m
+[37;49m  [0m
+[37;49m      def configure_file(options)[0m
+[38;5;235m@@ -122,20 +124,20 @@ module Colora[39m
+[37;49m      # category: configure_options[0m
+[37;49m  [0m
+[37;49m      def configure_options(options)[0m
+[31;49m< [0m[35;49m      configure_defaulted[0m
+[32;49m> [0m[30;49m      configure_defaulted(options)[0m
+[37;49m        self.tab = options.tab?[0m
+[37;49m        self.on = options.on[0m
+[37;49m        self.off = options.off[0m
+[31;49m< [0m[35;49m      configure_filters[0m
+[32;49m> [0m[30;49m      configure_filters(options)[0m
+[37;49m      end[0m
+[37;49m  [0m
+[31;49m< [0m[35;49m    def configure_defaulted[0m
+[32;49m> [0m[30;49m    def configure_defaulted(options)[0m
+[37;49m        self.theme = options.theme || 'github'[0m
+[37;49m        self.lang = options.lang || 'ruby'[0m
+[37;49m        self.fuzzy = options.fuzzy || 0.618034[0m
+[37;49m      end[0m
+[37;49m  [0m
+[31;49m< [0m[35;49m    def configure_filters[0m
+[32;49m> [0m[30;49m    def configure_filters(options)[0m
+[37;49m        FILTERS.each { self[it] = options.send("#{it}?") }[0m
+[37;49m        filters_overrides[0m
+[37;49m      end[0m

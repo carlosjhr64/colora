@@ -1,0 +1,18 @@
+[38;5;25;01mdiff --git a/lib/colora.rb b/lib/colora.rb[39;00m
+[38;5;25;01mindex e0a3065..2d83976 100644[39;00m
+[1m--- a/lib/colora.rb[0m
+[1m+++ b/lib/colora.rb[0m
+[38;5;235m@@ -18,10 +18,10 @@ module Colora[39m
+[37;49m    # :reek:TooManyStatements[0m
+[37;49m    def self.run(options = nil)[0m
+[37;49m      require_relative 'colora/requires'[0m
+[31;49m< [0m[35;49m    Config.configure(options) if options[0m[31;49m # Configure Colora:[0m
+[31;49m- [0m[35;49m[0m[31;49m    # If stdin is a tty(we're not in a pipe) and no file is specified,[0m
+[32;49m> [0m[34;49m    Config.configure(options) if options[0m[32;49m # Configure Colora.[0m
+[32;49m+ [0m[34;49m[0m[32;49m    # If no options given and stdin is a tty(we're not in a pipe),[0m
+[37;49m      # then default to running git-diff.[0m
+[31;49m< [0m[35;49m    Config.git = true if $stdin.tty? && !Config.file[0m
+[32;49m> [0m[30;49m    Config.git = true if !options && $stdin.tty?[0m
+[37;49m      Lines.new.each do |line|[0m
+[37;49m        line.gsub!("\t", '⇥') if Config.tab # UTF-8[0m
+[37;49m        puts line # Puts Colora::Lines[0m
