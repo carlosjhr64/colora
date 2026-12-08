@@ -11,7 +11,7 @@ module Colora
 
   def self.parse_argv(help)
     require 'help_parser'
-    HelpParser.map(:on, :off, map: lambda { Regexp.new(it) })
+    HelpParser.map(:on, :off, map: -> { Regexp.new(it) })
     HelpParser.float(:fuzzy)
     HelpParser[VERSION, help]
   end

@@ -2,17 +2,17 @@
 
 # wile: os `git`
 
-# Colora namespace.
 # Configuration file.
+# rubocop:disable-next Metrics/ModuleLength
+# :reek:TooManyConstants
 module Colora
-  # Filter keys:
-  OPTIONS = %i[git file lang theme tab on off fuzzy].freeze
+  MODES = %i[stdin file diff git].freeze
+  ARGS = %i[file afile bfile commit files].freeze
   FILTERS = %i[quiet in out code comment dupcode dupcomment].freeze
+  OPTIONS = %i[on off tab lang theme fuzzy].freeze
   CODES = %i[context deleted replaced duplicated edited inserted touched].freeze
 
-  Struct.new('Config', *OPTIONS, *CODES, *FILTERS) do
-    # rubocop:disable Metrics
-    # :reek:TooManyStatements
+  Struct.new('Config', :mode, *ARGS, *FILTERS, *OPTIONS, *CODES) do
     def get(*keys)
       keys.each do |key|
         next unless (value = self[key])
@@ -22,105 +22,131 @@ module Colora
       nil
     end
 
-    # :reek:TooManyStatements
-    def reset
-      FILTERS.each { self[it] = false }
-
-      # Options:
-      self.file   = nil
-      self.git    = false
-      self.lang   = 'ruby'
-      self.theme  = 'github'
-      self.tab    = false
-      self.fuzzy  = 0.618034
-
-      # Colors:
-      # rubocop:disable Style/SymbolArray
-      self.context    = [:gray, :default]
-      self.deleted    = [:red, :default]
-      self.replaced   = [:magenta, :default]
-      self.duplicated = [:cyan, :default]
-      self.edited     = [:black, :default]
-      self.inserted   = [:green, :default]
-      self.touched    = [:blue, :default]
-      # rubocop:enable Style/SymbolArray
-    end
-
-    # :reek:TooManyStatements
     def configure(options)
-      # FILE:
-      self.file = options.file if options.file?
-
-      # Options:
-      self.theme = options.theme if options.theme?
-      self.lang = options.lang if options.lang?
-      self.git = options.git?
-      self.tab = options.tab?
-      self.on = Regexp.new(options.on) if options.on?
-      self.off = Regexp.new(options.off) if options.off?
-      self.fuzzy = options.fuzzy.to_f if options.fuzzy?
-
-      FILTERS.each { self[it] = options.send("#{it}?") }
-      self.code = context if code
-      self.comment = context if comment
-      self.dupcode = context if dupcode
-      self.dupcomment = context if dupcomment
-
-      file_check
+      configure_colors
+      configure_mode(options)
+      configure_options(options)
     end
 
     private
 
-    # :reek:UncommunicativeVariableName
-    def efd
-      e = File.exist?(file)
-      f = e && File.file?(file)
-      d = e && !f && File.directory?(file)
-      [e, f, d]
+    # :reek:TooManyStatements
+    def configure_colors
+      self.context    = %i[gray default]
+      self.deleted    = %i[red default]
+      self.replaced   = %i[magenta default]
+      self.duplicated = %i[cyan default]
+      self.edited     = %i[black default]
+      self.inserted   = %i[green default]
+      self.touched    = %i[blue default]
     end
 
-    # :reek:UncommunicativeVariableName :reek:TooManyStatements
-    def file_check
-      return unless file
+    # category: configure_mode
 
-      e, f, d = efd
-      raise Colora::Error, "Not a file or directory: #{file}" if e && !(f || d)
-      return if f # It is a file.
-
-      if git
-        return if d # It is a diff on directory.
-        return if gitlog
+    # :reek:BooleanParameter
+    # :reek:ControlParameter
+    def file_check!(filename, dir: false)
+      unless File.exist?(filename)
+        raise Colora::Error, "Does not exist: #{filename}"
       end
-      raise Colora::Error, "Does not exist: #{file}" unless e
-      raise Colora::Error, "Is a directory: #{file}" if d
+      return if File.file?(filename)
+      raise Colora::Error, "Not a file: #{filename}" unless dir
+      return if File.directory?(filename)
 
-      raise "Unexpected error: #{file}" # Should not happen.
+      raise Colora::Error, "Not a file or directory: #{filename}"
     end
 
-    # rubocop:disable-next Naming/PredicateMethod
-    # :reek:UncommunicativeVariableName :reek:NilCheck :reek:TooManyStatements
-    def gitlog
-      return false unless (mdt = /^(\h+)(\.\.(\h+))?$/.match(file))
+    def get_commit(short, history)
+      commit = if short.match?(/\A\d\s/)
+                 history[short.to_i]
+               else
+                 history.find { it.start_with? short }
+               end
+      raise "Commit not found: #{sort}" unless commit
 
-      a, b = mdt.values_at(1, 3)
-      if a != b && /^\d$/.match?(a) && (b.nil? || /^\d$/.match?(b))
-        h = `git log --format='%h %s' -n 10`.lines
-                                            .map { it.strip.split(' ', 2) }
-        a, ma = h[a.to_i]
-        puts Paint["a: #{ma}", :bold]
-        if b
-          b, mb = h[b.to_i]
-          puts Paint["b: #{mb}", :bold]
-          self.file = "#{a}..#{b}"
-        else
-          self.file = a
-        end
+      commit
+    end
+
+    def get_commits(cma, cmb)
+      history = `git log --format='%h %s' -n 100`.lines.map(&:chomp)
+      cma = get_commit(cma, history) if cma.length < 4
+      cmb = get_commit(cmb, history) if cmb && cmb.length < 4
+      [cma, cmb]
+    end
+
+    def commit_override
+      cma, cmb = commit.split(':')
+      cma, cmb = get_commits(a, b) if a.length < 4 || (b && b.length < 4)
+      self.commit = cmb ? "#{cma} #{cmb}" : cma
+    end
+
+    # :reek:TooManyStatements
+    def configure_git(options)
+      self.mode = :git
+      self.commit = options.commit
+      self.files = options.files || []
+      files.each { file_check!(it, dir: true) }
+      commit_override if commit
+    end
+
+    def configure_diff(options)
+      self.mode = :diff
+      file_check!(self.afile = options.afile)
+      file_check!(self.bfile = options.bfile)
+    end
+
+    def configure_file(options)
+      self.mode = :file
+      file_check!(self.file = options.file)
+    end
+
+    def configure_tty
+      self.mode = :git
+      self.files = []
+      self.commit = ''
+    end
+
+    def configure_stdin
+      self.mode = :stdin
+    end
+
+    def configure_mode(options)
+      if options.git? then configure_git(options)
+      elsif options.diff? then configure_diff(options)
+      elsif options.file? then configure_file(options)
+      elsif $stdin.tty? then configure_tty
+      else configure_stdin
       end
-      true
     end
-    # rubocop:enable Metrics
+
+    # category: configure_options
+
+    def filters_overrides
+      self.code = context if code
+      self.comment = context if comment
+      self.dupcode = context if dupcode
+      self.dupcomment = context if dupcomment
+    end
+
+    def configure_filters
+      FILTERS.each { self[it] = options.send("#{it}?") }
+      filters_overrides
+    end
+
+    def configure_defauted
+      self.theme = options.theme || 'github'
+      self.lang = options.lang || 'ruby'
+      self.fuzzy = options.fuzzy || 0.618034
+    end
+
+    def configure_options(options)
+      configure_defaulted
+      self.tab = options.tab?
+      self.on = options.on
+      self.off = options.off
+      configure_filters
+    end
   end
 
   Config = Struct::Config.new
-  Config.reset # Resets to default values.
 end
