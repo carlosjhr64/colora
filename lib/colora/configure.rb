@@ -44,18 +44,18 @@ module Colora
     # category: configure_mode
 
     def get_commit(short, history)
-      commit = if short.match?(/\A\d\s/)
+      commit = if short.match?(/\A\d\z/)
                  history[short.to_i]
                else
                  history.find { it.start_with? short }
                end
-      raise "Commit not found: #{sort}" unless commit
+      raise "Commit not found: #{short}" unless commit
 
       commit
     end
 
     def get_commits(cma, cmb)
-      history = `git log --format='%h %s' -n 100`.lines.map(&:chomp)
+      history = `git log --format='%h' -n 100`.lines.map(&:chomp)
       cma = get_commit(cma, history) if cma.length < 4
       cmb = get_commit(cmb, history) if cmb && cmb.length < 4
       [cma, cmb]
@@ -68,8 +68,10 @@ module Colora
     end
 
     def commit_override
-      cma, cmb = commit.split(':')
-      cma, cmb = get_commits(a, b) if a.length < 4 || (b && b.length < 4)
+      cma, cmb = commit.split(/[:-]/)
+      if cma.length < 4 || (cmb && cmb.length < 4)
+        cma, cmb = get_commits(cma, cmb)
+      end
       self.commit = cmb ? "#{cma} #{cmb}" : cma
     end
 
@@ -89,10 +91,10 @@ module Colora
     # :reek:TooManyStatements
     def configure_git(options)
       self.mode = :git
-      self.commit = options.commit
+      self.commit = options.git # Defaulted to 0 by HelpParser
       self.files = options.files || []
       files.each { file_check!(it, dir: true) }
-      commit_override if commit
+      commit_override
     end
 
     def configure_file(options)
@@ -122,20 +124,20 @@ module Colora
     # category: configure_options
 
     def configure_options(options)
-      configure_defaulted
+      configure_defaulted(options)
       self.tab = options.tab?
       self.on = options.on
       self.off = options.off
-      configure_filters
+      configure_filters(options)
     end
 
-    def configure_defaulted
+    def configure_defaulted(options)
       self.theme = options.theme || 'github'
       self.lang = options.lang || 'ruby'
       self.fuzzy = options.fuzzy || 0.618034
     end
 
-    def configure_filters
+    def configure_filters(options)
       FILTERS.each { self[it] = options.send("#{it}?") }
       filters_overrides
     end

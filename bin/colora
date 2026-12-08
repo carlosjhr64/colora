@@ -8,7 +8,7 @@ options = Colora.parse_argv(<<~HELP)
   Usage:
     colora [:options+] [<file=FILE>]
     colora :diff [:options+] <afile=FILE> <bfile=FILE>
-    colora :git [:options+] [<commit=COMMIT>] [<files=FILE>+]
+    colora :git [:options+] [<files=FILE>+]
     colora :man
   Options:
     -q --quiet     \t No context
@@ -25,14 +25,14 @@ options = Colora.parse_argv(<<~HELP)
     --theme=NAME   \t Rouge theme(default: github)
     --fuzzy=FUZZY  \t Fuzzy match threshold (default: 0.618)
   Git:
-    --git          \t Run git-diff
+    --git=COMMIT 0 \t Run git-diff
   Diff:
     --diff         \t Run diff
   Man:
     --man          \t Get man-page
   Types:
     FILE    /\\A(\\/?[\\w.][\\w.-]*)+\\/?\\z/
-    COMMIT  /\\A[\\da-f]+:([\\da-f]+)?\\z/
+    COMMIT  /\\A[\\da-f]+([:-][\\da-f]+)?\\z/
     NAME    /\\A[\\d.a-z_]+\\z/
     REGEXP  /\\A\\S+\\z/
     FUZZY   /\\A0.\\d+\\z/

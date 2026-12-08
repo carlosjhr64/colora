@@ -2,7 +2,7 @@
 
 # Colora colorizes output to the terminal.
 module Colora
-  VERSION = '1.0.261207'
+  VERSION = '2.0.261208'
 
   # Colora::Error for raised exceptions in Colora.
   # Anything else is a bug.

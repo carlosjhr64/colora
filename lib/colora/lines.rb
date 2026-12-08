@@ -10,12 +10,18 @@ module Colora
   class Lines
     # :reek:DuplicateMethodCall :reek:UtilityFunction
     def filehandle
-      if Config.git
-        IO.popen("git diff #{Config.file}")
-      elsif Config.file
+      case Config.mode
+      when :git
+        warn "git diff #{Config.commit} -- #{Config.files.join(' ')}"
+        IO.popen("git diff #{Config.commit} -- #{Config.files.join(' ')}")
+      when :diff
+        IO.popen("diff -u #{Config.afile} #{Config.bfile}")
+      when :file
         File.open(Config.file)
-      else
+      when :stdin
         $stdin
+      else
+        raise "Unrecognized mode: #{Config.mode}"
       end
     end
 
@@ -46,7 +52,7 @@ module Colora
     end
 
     def guess_lexer
-      return Rouge::Lexers::Diff if Config.git
+      return Rouge::Lexers::Diff if Config.mode == :git
 
       guess_lexer_by_file || guess_lexer_by_source
     end
