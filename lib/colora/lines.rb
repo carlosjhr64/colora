@@ -124,7 +124,7 @@ module Colora
       mode = Config.mode
       case mode
       when :git then open_git
-      when :diff then IO.popen("diff -u #{Config.afile} #{Config.bfile}")
+      when :diff then IO.popen(['diff', '-u', Config.afile, Config.bfile])
       when :file then File.open(Config.file)
       when :stdin then $stdin
       else raise Error, "Unrecognized mode: #{mode}"
@@ -133,9 +133,9 @@ module Colora
     private_class_method :open_io
 
     def self.open_git
-      args = "#{Config.commit} -- #{Config.files.join(' ')}"
-      warn "git diff #{args}"
-      IO.popen("git diff #{args}")
+      args = [*Config.commit.split, '--', *Config.files]
+      warn "git diff #{args.join(' ')}"
+      IO.popen(['git', 'diff', *args])
     end
     private_class_method :open_git
   end
