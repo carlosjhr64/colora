@@ -18,8 +18,9 @@ module Colora
   class Lines::Diff
     CODE_COLORS = {
       removed: {
-        '-' => %i[comment deleted],
-        default: %i[comment replaced]
+        'd' => %i[comment dupcomment replaced],
+        '-' => %i[comment dupcode dupcomment deleted],
+        default: %i[comment dupcode dupcomment replaced]
       },
       added: {
         'd' => %i[code comment dupcomment duplicated],
@@ -31,8 +32,9 @@ module Colora
 
     COMMENT_COLORS = {
       removed: {
-        '-' => %i[code deleted],
-        default: %i[code replaced]
+        'd' => %i[code dupcode replaced],
+        '-' => %i[code dupcode dupcomment deleted],
+        default: %i[code dupcode dupcomment replaced]
       },
       added: {
         'd' => %i[code comment dupcode duplicated],
