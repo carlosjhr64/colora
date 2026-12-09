@@ -41,23 +41,27 @@ module Colora
 
     private
 
-    def configure_values(options)
+    def configure_defaulted(options)
       self.theme = options.theme || 'github'
       self.fuzzy = options.fuzzy || 0.618034
-      self.lang = options.lang
     end
 
     def configure_options(options)
+      configure_defaulted(options)
       configure_values(options)
-      self.tab = options.tab?
-      self.on = options.on
-      self.off = options.off
       configure_filters(options)
     end
 
     def configure_filters(options)
       FILTERS.each { self[it] = options.send("#{it}?") }
       OVERRIDE_FILTERS.each { self[it] = context if self[it] }
+    end
+
+    def configure_values(options)
+      self.on = options.on
+      self.off = options.off
+      self.tab = options.tab?
+      self.lang = options.lang
     end
 
     def configure_tty
