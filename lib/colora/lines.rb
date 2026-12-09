@@ -144,7 +144,7 @@ module Colora
 
     def self.quiet_flag?(touched_key, dup_key, flag)
       (Config[touched_key] && [nil, 't'].include?(flag)) ||
-        (Config[dup_key] && flag == 'd')
+        (Config[dup_key] && flag != 'd')
     end
     private_class_method :quiet_flag?
 
