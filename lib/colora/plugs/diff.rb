@@ -69,26 +69,19 @@ module Colora
 
     private
 
-    def format_header(line)
-      @styler.lang_by_filename(line[%r{\A[-+]{3} ([\w./]\S*)}, 1])
-      @styler.format(line, :bold)
-    end
-
     def format_string(line)
       case line
       when '-', '<' then @styler.format(line, Config.deleted)
       when '+', '>' then @styler.format(line, Config.inserted)
-      when %r{\A[-+]{3} ([\w./]\S*)} then format_header(line)
+      when %r{\A[-+]{3} [\w./]} then @styler.format(line, :bold)
       else format_other(line)
       end
     end
 
     def format_other(line)
-      shebang = line.match?(/\A\s*#!/)
-      @styler.lang_by_source(line) if shebang
       return if Config.quiet
 
-      if !shebang && line.start_with?(' ')
+      if line.start_with?(' ') && !line.match?(/\A\s*#!/)
         @styler.format(" #{line}", Config.context)
       else
         @styler.format(line)
