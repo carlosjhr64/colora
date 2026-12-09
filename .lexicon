@@ -10,6 +10,7 @@ Data
 Diff
 EPIPE
 EditMatcher
+Encoding
 Errno
 Error
 FILTERS
@@ -50,6 +51,7 @@ Struct
 Styler
 Terminal256
 Theme
+UTF_8
 VERSION
 _
 __dir__
@@ -99,6 +101,7 @@ create
 current
 cyan
 default
+default_external
 deleted
 diff
 diff_entry
