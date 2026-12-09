@@ -1,0 +1,121 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'tempfile'
+require_relative 'test_helper'
+require_relative '../lib/colora'
+require_relative '../lib/colora/requires'
+
+# Unit tests for Colora::Config, CommitResolver, and PathCheck.
+class TestConfigure < Test::Unit::TestCase
+  Options = Struct.new(
+    :git?, :diff?, :file?, :tab?, :quiet?, :in?, :out?, :code?, :comment?,
+    :dupcode?, :dupcomment?, :git, :files, :file, :afile, :bfile,
+    :on, :off, :theme, :lang, :fuzzy, keyword_init: true
+  )
+
+  def setup
+    @saved = Colora::Config.to_h
+    @file = Tempfile.new(['colora_ut', '.rb'])
+    @file.write("puts 'hi'\n")
+    @file.close
+  end
+
+  def teardown
+    @saved.each { |key, value| Colora::Config[key] = value }
+    @file.unlink
+  end
+
+  def test_default_colors_and_options
+    Colora::Config.configure(build_options(file?: true, file: @file.path))
+    assert_equal %i[gray default], Colora::Config.context
+    assert_equal %i[red default], Colora::Config.deleted
+    assert_equal %i[green default], Colora::Config.inserted
+    assert_equal 'github', Colora::Config.theme
+    assert_equal 'ruby', Colora::Config.lang
+    assert_in_delta 0.618034, Colora::Config.fuzzy, 1e-6
+  end
+
+  def test_get_returns_first_truthy_value
+    Colora::Config.configure(build_options(file?: true, file: @file.path))
+    assert_equal %i[red default], Colora::Config.get(:comment, :deleted)
+    assert_nil Colora::Config.get(:code, :comment)
+  end
+
+  def test_filter_overrides_replace_truthy_flags_with_context
+    opts = build_options(file?: true, file: @file.path, code?: true,
+                         dupcomment?: true)
+    Colora::Config.configure(opts)
+    assert_equal Colora::Config.context, Colora::Config.code
+    assert_equal false, Colora::Config.comment
+    assert_equal false, Colora::Config.dupcode
+    assert_equal Colora::Config.context, Colora::Config.dupcomment
+  end
+
+  def test_configure_file_mode
+    Colora::Config.configure(build_options(file?: true, file: @file.path))
+    assert_equal :file, Colora::Config.mode
+    assert_equal @file.path, Colora::Config.file
+  end
+
+  def test_configure_file_missing_raises_colora_error
+    opts = build_options(file?: true, file: '/tmp/colora_no_such_file_xyz')
+    error = assert_raise(Colora::Error) { Colora::Config.configure(opts) }
+    assert_match(/Does not exist:/, error.message)
+  end
+
+  def test_configure_file_directory_raises_colora_error
+    opts = build_options(file?: true, file: '/tmp')
+    error = assert_raise(Colora::Error) { Colora::Config.configure(opts) }
+    assert_match(/Not a file:/, error.message)
+  end
+
+  def test_configure_diff_mode
+    other = Tempfile.new(['colora_ut_b', '.rb'])
+    other.close
+    opts = build_options(diff?: true, afile: @file.path, bfile: other.path)
+    Colora::Config.configure(opts)
+    assert_equal :diff, Colora::Config.mode
+    assert_equal @file.path, Colora::Config.afile
+    assert_equal other.path, Colora::Config.bfile
+  ensure
+    other&.unlink
+  end
+
+  def test_configure_git_accepts_directory
+    opts = build_options(git?: true, git: '0', files: ['lib'])
+    Colora::Config.configure(opts)
+    assert_equal :git, Colora::Config.mode
+    assert_equal ['lib'], Colora::Config.files
+    assert_match(/\A[0-9a-f]{7,}\z/, Colora::Config.commit)
+  end
+
+  def test_configure_git_range_two_commits
+    opts = build_options(git?: true, git: '1:0', files: [])
+    Colora::Config.configure(opts)
+    assert_match(/\A[0-9a-f]{7,} [0-9a-f]{7,}\z/, Colora::Config.commit)
+  end
+
+  def test_configure_git_unknown_commit_raises_colora_error
+    opts = build_options(git?: true, git: 'zzz', files: [])
+    assert_raise(Colora::Error) { Colora::Config.configure(opts) }
+  end
+
+  def test_reconfigure_resets_previous_file_field
+    Colora::Config.configure(build_options(file?: true, file: @file.path))
+    Colora::Config.configure(build_options(git?: true, git: '0', files: []))
+    assert_nil Colora::Config.file
+  end
+
+  private
+
+  def build_options(overrides = {})
+    defaults = {
+      git?: false, diff?: false, file?: false, tab?: false,
+      quiet?: false, in?: false, out?: false, code?: false,
+      comment?: false, dupcode?: false, dupcomment?: false,
+      on: nil, off: nil, theme: nil, lang: nil, fuzzy: nil
+    }
+    Options.new(**defaults, **overrides)
+  end
+end

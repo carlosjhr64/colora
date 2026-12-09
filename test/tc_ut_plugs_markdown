@@ -1,0 +1,100 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'tempfile'
+require_relative 'test_helper'
+require_relative '../lib/colora'
+require_relative '../lib/colora/requires'
+
+# Unit tests for the Colora::Lines markdown plugin.
+class TestPlugsMarkdown < Test::Unit::TestCase
+  Options = Struct.new(
+    :git?, :diff?, :file?, :tab?, :quiet?, :in?, :out?, :code?, :comment?,
+    :dupcode?, :dupcomment?, :file, :on, :off, :theme, :lang, :fuzzy,
+    keyword_init: true
+  )
+
+  def setup
+    @saved = Colora::Config.to_h
+    @file = Tempfile.new(['colora_md_ut', '.md'])
+    @file.write("# Title\n")
+    @file.close
+    configure_md_file
+    @lines = Colora::Lines.new
+    @formatter = Rouge::Formatters::Terminal256.new(
+      Rouge::Themes::Github.new
+    )
+  end
+
+  def teardown
+    @saved.each { |key, value| Colora::Config[key] = value }
+    @file.unlink
+  end
+
+  def test_plain_heading_uses_markdown_lexer
+    expected = lex_with(Rouge::Lexers::Markdown, '# Heading')
+    assert_equal expected, @lines.markdown('# Heading')
+  end
+
+  def test_fenced_ruby_block_switches_and_resets_lexer
+    open_out = @lines.markdown('```ruby')
+    assert_equal lex_with(Rouge::Lexers::Markdown, '```ruby'), open_out
+
+    code_out = @lines.markdown('def greet(name)')
+    assert_equal lex_with(Rouge::Lexers::Ruby, 'def greet(name)'), code_out
+
+    close_out = @lines.markdown('```')
+    assert_equal lex_with(Rouge::Lexers::Markdown, '```'), close_out
+
+    after_out = @lines.markdown('# After')
+    assert_equal lex_with(Rouge::Lexers::Markdown, '# After'), after_out
+  end
+
+  def test_broadened_language_names_highlight_correctly
+    @lines.markdown('```c++')
+    cpp_out = @lines.markdown('int main() { return 0; }')
+    expected = lex_with(Rouge::Lexers::Cpp, 'int main() { return 0; }')
+    assert_equal expected, cpp_out
+    @lines.markdown('```')
+
+    @lines.markdown('```objective-c')
+    objc_out = @lines.markdown('@interface Foo : NSObject')
+    objc_exp = lex_with(Rouge::Lexers::ObjectiveC, '@interface Foo : NSObject')
+    assert_equal objc_exp, objc_out
+  end
+
+  def test_unknown_language_falls_back_to_markdown
+    @lines.markdown('```no_such_lang_xyz')
+    out = @lines.markdown('# Still Markdown')
+    assert_equal lex_with(Rouge::Lexers::Markdown, '# Still Markdown'), out
+  end
+
+  def test_bare_fence_keeps_markdown_lexer
+    @lines.markdown('```')
+    out = @lines.markdown('# Heading')
+    assert_equal lex_with(Rouge::Lexers::Markdown, '# Heading'), out
+  end
+
+  def test_closing_fence_with_trailing_spaces_resets_lexer
+    @lines.markdown('```ruby')
+    @lines.markdown('```   ')
+    out = @lines.markdown('# Heading')
+    assert_equal lex_with(Rouge::Lexers::Markdown, '# Heading'), out
+  end
+
+  private
+
+  def configure_md_file
+    opts = Options.new(
+      git?: false, diff?: false, file?: true, file: @file.path, tab?: false,
+      quiet?: false, in?: false, out?: false, code?: false,
+      comment?: false, dupcode?: false, dupcomment?: false,
+      on: nil, off: nil, theme: nil, lang: nil, fuzzy: nil
+    )
+    Colora::Config.configure(opts)
+  end
+
+  def lex_with(lexer, line)
+    @formatter.format(lexer.lex(line))
+  end
+end

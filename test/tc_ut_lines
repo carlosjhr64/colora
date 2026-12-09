@@ -1,0 +1,127 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'tempfile'
+require_relative 'test_helper'
+require_relative '../lib/colora'
+require_relative '../lib/colora/requires'
+
+# Unit tests for Colora::Lines, Source, Filter, and Styler.
+class TestLines < Test::Unit::TestCase
+  Options = Struct.new(
+    :git?, :diff?, :file?, :tab?, :quiet?, :in?, :out?, :code?, :comment?,
+    :dupcode?, :dupcomment?, :git, :files, :file, :afile, :bfile,
+    :on, :off, :theme, :lang, :fuzzy, keyword_init: true
+  )
+
+  def setup
+    @saved = Colora::Config.to_h
+    @tempfiles = []
+  end
+
+  def teardown
+    @saved.each { |key, value| Colora::Config[key] = value }
+    @tempfiles.each(&:unlink)
+  end
+
+  def test_plugins_registered
+    assert_include Colora::Lines.plugins, :diff
+    assert_include Colora::Lines.plugins, :markdown
+  end
+
+  def test_reads_ruby_file_and_yields_colored_lines
+    path = make_tempfile("def greet\n  'hi'\nend\n", '.rb')
+    configure_file(path)
+    lines = Colora::Lines.new
+    assert_equal ['def greet', "  'hi'", 'end'], lines.to_a
+    output = collect_lines(lines)
+    assert_equal 3, output.length
+    assert(output.all? { it.include?("\e[") })
+  end
+
+  def test_invalid_theme_raises_colora_error
+    path = make_tempfile("x = 1\n", '.rb')
+    configure_file(path, theme: 'no_such_theme_xyz')
+    error = assert_raise(Colora::Error) { Colora::Lines.new }
+    assert_match(/Unrecognized theme:/, error.message)
+  end
+
+  def test_unrecognized_mode_raises_colora_error
+    path = make_tempfile("x = 1\n", '.rb')
+    configure_file(path)
+    Colora::Config.mode = :bogus_mode
+    assert_raise(Colora::Error) { Colora::Lines.new }
+  end
+
+  def test_on_and_off_regex_filtering
+    path = make_tempfile("a\nSTART\nb\nEND\nc\n", '.txt')
+    configure_file(path, on: /START/, off: /END/)
+    stripped = collect_stripped(Colora::Lines.new)
+    assert_equal %w[START b], stripped
+  end
+
+  def test_diff_in_filter_hides_removals
+    diff_text = "--- a/x.rb\n+++ b/x.rb\n- alpha_removed\n+ zzzzz_added\n"
+    path = make_tempfile(diff_text, '.diff')
+    configure_file(path, in?: true)
+    lines = collect_stripped(Colora::Lines.new)
+    assert(lines.none? { it.start_with?('- ') })
+    assert(lines.any? { it.start_with?('+ ') })
+  end
+
+  def test_diff_out_filter_hides_additions
+    diff_text = "--- a/x.rb\n+++ b/x.rb\n- alpha_removed\n+ zzzzz_added\n"
+    path = make_tempfile(diff_text, '.diff')
+    configure_file(path, out?: true)
+    lines = collect_stripped(Colora::Lines.new)
+    assert(lines.any? { it.start_with?('- ') })
+    assert(lines.none? { it.start_with?('+ ') })
+  end
+
+  def test_empty_extensionless_file_does_not_crash
+    path = make_tempfile('', '')
+    configure_file(path)
+    lines = Colora::Lines.new
+    assert_equal [], lines.to_a
+    assert_equal [], collect_lines(lines)
+  end
+
+  def test_unknown_file_extension_falls_back_gracefully
+    path = make_tempfile("hello world\n", '.unknownext123')
+    configure_file(path)
+    assert_equal ['hello world'], collect_stripped(Colora::Lines.new)
+  end
+
+  def test_each_resets_lexer_between_iterations
+    md = "```ruby\ndef foo; end\n```\n"
+    path = make_tempfile(md, '.md')
+    configure_file(path)
+    lines = Colora::Lines.new
+    assert_equal collect_lines(lines), collect_lines(lines)
+  end
+
+  private
+
+  def make_tempfile(content, ext)
+    file = Tempfile.new(['colora_ut', ext])
+    file.write(content)
+    file.close
+    @tempfiles << file
+    file.path
+  end
+
+  def configure_file(path, overrides = {})
+    defaults = {
+      git?: false, diff?: false, file?: true, file: path, tab?: false,
+      quiet?: false, in?: false, out?: false, code?: false,
+      comment?: false, dupcode?: false, dupcomment?: false
+    }
+    Colora::Config.configure(Options.new(**defaults, **overrides))
+  end
+
+  def collect_lines(lines) = lines.enum_for(:each).to_a
+
+  def collect_stripped(lines)
+    collect_lines(lines).map { it.gsub(/\e\[[0-9;]*m/, '') }
+  end
+end

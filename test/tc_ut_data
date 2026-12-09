@@ -1,0 +1,80 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+require_relative '../lib/colora'
+require_relative '../lib/colora/requires'
+
+# Unit tests for Colora::Data diff parsing, flagging, and edit matching.
+class TestData < Test::Unit::TestCase
+  def setup
+    @saved = Colora::Config.to_h
+    Colora::Config.fuzzy = 0.618034
+  end
+
+  def teardown
+    @saved.each { |key, value| Colora::Config[key] = value }
+  end
+
+  def test_preserves_headers_context_and_blank_markers
+    input = ['', '+', '-', '---', '--- a/x.rb', '+++ b/x.rb', ' ctx', '@@ @@']
+    data = Colora::Data.new(input)
+    assert_equal input, data.lines
+  end
+
+  def test_splits_code_only_and_comment_only_lines
+    data = Colora::Data.new(['+ x = 1', '- # hello'])
+    assert_equal ['+', ['+', ' x = 1'], nil], data.lines[0]
+    assert_equal ['-', nil, ['-', ' # hello']], data.lines[1]
+  end
+
+  def test_splits_code_and_side_comment
+    data = Colora::Data.new(['+ x = 1 # note'])
+    assert_equal ['+', ['+', ' x = 1'], ['+', ' # note']], data.lines[0]
+  end
+
+  def test_does_not_split_hash_inside_string_or_interpolation
+    interp = '+ "\#{foo}"'.delete('\\')
+    data = Colora::Data.new(['+ s = "a # b"', interp])
+    assert_equal ['+', ['+', ' s = "a # b"'], nil], data.lines[0]
+    assert_equal ['+', ['+', interp[1..]], nil], data.lines[1]
+  end
+
+  def test_marks_moved_code_and_comments_as_touched
+    data = Colora::Data.new(['- x = 1 # same', '+ x = 1 # same'])
+    assert_equal(%w[t t], data.lines.map { it[1][0] })
+    assert_equal(%w[t t], data.lines.map { it[2][0] })
+  end
+
+  def test_marks_repeated_code_and_comments_as_duplicate
+    data = Colora::Data.new(['+ x = 1 # dup', '+ x = 1 # dup'])
+    assert_equal(%w[d d], data.lines.map { it[1][0] })
+    assert_equal(%w[d d], data.lines.map { it[2][0] })
+  end
+
+  def test_marks_fuzzy_matched_lines_as_edited
+    data = Colora::Data.new(['- total = price + tax', '+ total = price + fee'])
+    assert_equal 'e', data.lines[0][1][0]
+    assert_equal 'e', data.lines[1][1][0]
+  end
+
+  def test_does_not_pair_dissimilar_lines_as_edited
+    data = Colora::Data.new(['- alpha', '+ zzzzzzzzz'])
+    assert_equal '-', data.lines[0][1][0]
+    assert_equal '+', data.lines[1][1][0]
+  end
+
+  def test_greedy_edit_matching_pairs_each_line_once
+    input = ['- foo_bar = 1', '+ foo_bar = 2', '+ foo_bar = 3']
+    data = Colora::Data.new(input)
+    flags = data.lines.map { it[1][0] }
+    assert_equal 2, flags.count('e')
+    assert_equal 1, flags.count('+')
+  end
+
+  def test_mixed_removal_markers_mark_duplicate_not_touched
+    data = Colora::Data.new(['- x = 1', '< x = 1'])
+    assert_equal 'd', data.lines[0][1][0]
+    assert_equal 'd', data.lines[1][1][0]
+  end
+end
