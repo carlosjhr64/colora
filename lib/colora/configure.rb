@@ -33,7 +33,8 @@ module Colora
     end
 
     def configure(options)
-      COLORS.each { |key, value| self[key] = value }
+      # Reset all fields to nil while applying default colors.
+      members.each { self[it] = COLORS[it] }
       configure_mode(options)
       configure_options(options)
     end
