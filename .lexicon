@@ -180,6 +180,7 @@ lexer_by_file
 lexer_by_lang
 lexer_by_source
 line
+line_text
 lines
 long
 lookup

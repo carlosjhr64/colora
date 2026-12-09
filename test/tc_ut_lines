@@ -90,6 +90,14 @@ class TestLines < Test::Unit::TestCase
     assert_equal %w[START b], stripped
   end
 
+  def test_on_and_off_trigger_on_diff_entries
+    diff_text = "--- a/x.rb\n+++ b/x.rb\n-before\n+start_here\n+stop_here\n"
+    path = make_tempfile(diff_text, '.diff')
+    configure_file(path, on: /start_here/, off: /stop_here/)
+    stripped = collect_stripped(Colora::Lines.new)
+    assert_equal ['+ start_here'], stripped
+  end
+
   def test_diff_in_filter_hides_removals
     diff_text = "--- a/x.rb\n+++ b/x.rb\n- alpha_removed\n+ zzzzz_added\n"
     path = make_tempfile(diff_text, '.diff')

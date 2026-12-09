@@ -168,20 +168,25 @@ module Colora
       Config.quiet && quiet_filtered?(code_pair, comment_pair)
     end
 
+    def self.line_text(line)
+      return line if line.is_a?(String)
+
+      marker, code_pair, comment_pair = line
+      "#{marker}#{code_pair&.last}#{comment_pair&.last}"
+    end
+
     def filtered?(line)
-      if line.is_a?(String)
-        toggle(line)
-        return !@on
-      end
+      toggle(line)
       return true unless @on
 
-      self.class.filtered_diff?(line)
+      line.is_a?(Array) && self.class.filtered_diff?(line)
     end
 
     private
 
     def toggle(line)
-      @on = @on ? !Config.off&.match?(line) : Config.on&.match?(line)
+      text = self.class.line_text(line)
+      @on = @on ? !Config.off&.match?(text) : Config.on&.match?(text)
     end
   end
   Lines.private_constant :Filter
