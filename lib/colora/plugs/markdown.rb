@@ -8,9 +8,9 @@ module Colora
 
     # Format a Markdown line, switching lexers on fenced code blocks.
     def markdown(line)
-      reset_lexer if line == '```'
+      reset_lexer if line.rstrip == '```'
       formatted = format(line)
-      lang = line[/\A```([\w+#.-]+)\z/, 1]
+      lang = line[/\A```([\w+#.-]+)\s*\z/, 1]
       reset_lexer(lang) if lang
       formatted
     end
