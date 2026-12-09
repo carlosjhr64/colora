@@ -35,6 +35,7 @@ Regexp
 Rouge
 Ruby33
 RuntimeError
+SIDE
 SIDE_COMMENT
 SKIP_EXACT
 Set
@@ -111,6 +112,7 @@ exit
 expand_path
 expand_refs
 extname
+fetch
 file
 files
 filter
@@ -240,6 +242,7 @@ select_codes
 send
 shebang
 short
+side
 slot
 sort_by
 source

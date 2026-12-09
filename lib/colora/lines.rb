@@ -99,7 +99,7 @@ module Colora
       when :diff then IO.popen("diff -u #{Config.afile} #{Config.bfile}")
       when :file then File.open(Config.file)
       when :stdin then $stdin
-      else raise "Unrecognized mode: #{mode}"
+      else raise Error, "Unrecognized mode: #{mode}"
       end
     end
     private_class_method :open_io
