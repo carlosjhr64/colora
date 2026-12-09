@@ -1,0 +1,10 @@
+# context header
+moved_code = 20
+alpha = 1
+puts 'deleted'
+edit_value = 100
+dup_removed = 30
+dup_removed = 30
+# dup removed comment
+# dup removed comment
+omega = 99

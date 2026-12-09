@@ -1,0 +1,11 @@
+# context header
+alpha = 1
+xyz = 42
+edit_value = 101
+dup_added = 40
+dup_added = 40
+# plain added comment
+# dup added comment
+# dup added comment
+moved_code = 20
+omega = 99
