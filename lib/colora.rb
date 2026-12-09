@@ -3,7 +3,7 @@
 # Colora colorizes output to the terminal.
 module Colora
   ROOT = File.expand_path('..', __dir__)
-  VERSION = '2.0.261208'
+  VERSION = '2.0.261209'
 
   # Colora::Error for raised exceptions in Colora.
   # Anything else is a bug.
