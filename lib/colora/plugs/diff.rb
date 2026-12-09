@@ -9,7 +9,7 @@ module Colora
 
     # Format a diff line (header/context String or parsed diff Array).
     def diff(line)
-      Diff.new(@styler).format(line)
+      (@diff ||= Diff.new(@styler)).format(line)
     end
   end
 
@@ -54,9 +54,9 @@ module Colora
       '+' => :added, '>' => :added
     }.freeze
 
-    FLAGS = {
-      removed: ['-', '- ', '< '],
-      added: ['+', '+ ', '> ']
+    PREFIXES = {
+      removed: { '-' => '- ', nil => '- ', default: '< ' },
+      added: { '+' => '+ ', nil => '+ ', default: '> ' }
     }.freeze
 
     def initialize(styler)
@@ -102,8 +102,7 @@ module Colora
     end
 
     def format_flag(kind, code_flag)
-      unchanged, normal, changed = FLAGS[kind]
-      prefix = [unchanged, nil].include?(code_flag) ? normal : changed
+      prefix = PREFIXES[kind].values_at(code_flag, :default).compact.first
       @styler.format(prefix, Config[MARKER_COLORS[kind]])
     end
 

@@ -14,7 +14,6 @@ Encoding
 Errno
 Error
 FILTERS
-FLAGS
 File
 Filter
 Formatters
@@ -30,6 +29,7 @@ Lines
 MARKER_COLORS
 Markdown
 OVERRIDE_FILTERS
+PREFIXES
 Paint
 Parser
 PathCheck
@@ -68,7 +68,6 @@ blue
 body
 bold
 by_flag
-changed
 check_pipe_status
 chomp
 class
@@ -203,7 +202,6 @@ mode
 name
 new
 next_flag
-normal
 off
 on
 open
@@ -282,7 +280,6 @@ touched_key
 trimmed
 tty
 txt
-unchanged
 update
 values_at
 warn
