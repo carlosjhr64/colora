@@ -2,7 +2,6 @@
 
 # Standard libraries:
 require 'English'
-require 'ostruct'
 # Gems:
 require 'fuzzystringmatch'
 require 'paint'
