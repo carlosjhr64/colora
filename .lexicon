@@ -139,7 +139,6 @@ format
 format_comment
 format_entry
 format_flag
-format_header
 format_line
 format_other
 format_part
@@ -252,7 +251,6 @@ scored_pairs
 select
 select_codes
 send
-shebang
 short
 side
 slot
