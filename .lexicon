@@ -8,7 +8,9 @@ Config
 Configuration
 Data
 Diff
+EPIPE
 EditMatcher
+Errno
 Error
 FILTERS
 FLAGS
@@ -38,8 +40,10 @@ RuntimeError
 SIDE
 SIDE_COMMENT
 SKIP_EXACT
+ScriptError
 Set
 Source
+StandardError
 String
 Struct
 Styler
@@ -54,6 +58,7 @@ annotate
 any
 args
 attr_reader
+backtrace
 bfile
 black
 blue
@@ -232,6 +237,7 @@ reset
 reset_all
 reset_lexer
 resolve
+reverse
 reverse_each
 right
 rstrip
