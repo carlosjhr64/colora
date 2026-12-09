@@ -52,6 +52,7 @@ module Colora
     SIDE_COMMENT = %r{\A(.*?)(\s*#[^`'")/\}\]]*)\z}
     SKIP_EXACT = ['', '+', '-', '---'].freeze
     HEADER_LINE = %r{\A[-+]{3} [\w./]}
+    SIDE = { '-' => '-', '<' => '-', '+' => '+', '>' => '+' }.freeze
 
     def self.diff_entry?(line)
       trimmed = line.rstrip
@@ -63,7 +64,8 @@ module Colora
 
     def self.update(hash, key, flag)
       trimmed = key.strip
-      hash[trimmed] = next_flag(hash[trimmed], flag)
+      side = SIDE.fetch(flag, flag)
+      hash[trimmed] = next_flag(hash[trimmed], side)
     end
 
     def self.split(line)
