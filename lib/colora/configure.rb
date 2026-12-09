@@ -41,14 +41,14 @@ module Colora
 
     private
 
-    def configure_defaulted(options)
+    def configure_values(options)
       self.theme = options.theme || 'github'
-      self.lang = options.lang || 'ruby'
       self.fuzzy = options.fuzzy || 0.618034
+      self.lang = options.lang
     end
 
     def configure_options(options)
-      configure_defaulted(options)
+      configure_values(options)
       self.tab = options.tab?
       self.on = options.on
       self.off = options.off

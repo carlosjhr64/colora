@@ -21,7 +21,7 @@ options = Colora.parse_argv(<<~HELP)
     --on=REGEXP    \t Start showing lines at this regexp
     --off=REGEXP   \t Stop showing lines at this regexp
     -t --tab       \t Swap tab with ⇥ # UTF-8
-    --lang=NAME    \t Language being diffed(default: ruby)
+    --lang=NAME    \t Language being displayed
     --theme=NAME   \t Rouge theme(default: github)
     --fuzzy=FUZZY  \t Fuzzy match threshold (default: 0.618)
   Git:
@@ -39,7 +39,7 @@ options = Colora.parse_argv(<<~HELP)
   Exclusive:
     in out
     code comment dupcode dupcomment
-    diff git man
+    diff git man lang
   ## Notes
   Themes:
   base16 base16.monokai base16.solarized bw colorful github gruvbox igorpro

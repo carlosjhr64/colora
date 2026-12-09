@@ -6,8 +6,8 @@ require_relative 'test_helper'
 require_relative '../lib/colora'
 require_relative '../lib/colora/requires'
 
-# Unit tests for Colora::Lines, Source, Filter, and Styler.
-class TestLines < Test::Unit::TestCase
+# Shared helpers for Colora::Lines unit tests.
+module LinesTestHelpers
   Options = Struct.new(
     :git?, :diff?, :file?, :tab?, :quiet?, :in?, :out?, :code?, :comment?,
     :dupcode?, :dupcomment?, :git, :files, :file, :afile, :bfile,
@@ -23,6 +23,36 @@ class TestLines < Test::Unit::TestCase
     @saved.each { |key, value| Colora::Config[key] = value }
     @tempfiles.each(&:unlink)
   end
+
+  private
+
+  def make_tempfile(content, ext)
+    file = Tempfile.new(['colora_ut', ext])
+    file.write(content)
+    file.close
+    @tempfiles << file
+    file.path
+  end
+
+  def configure_file(path, overrides = {})
+    defaults = {
+      git?: false, diff?: false, file?: true, file: path, tab?: false,
+      quiet?: false, in?: false, out?: false, code?: false,
+      comment?: false, dupcode?: false, dupcomment?: false
+    }
+    Colora::Config.configure(Options.new(**defaults, **overrides))
+  end
+
+  def collect_lines(lines) = lines.enum_for(:each).to_a
+
+  def collect_stripped(lines)
+    collect_lines(lines).map { it.gsub(/\e\[[0-9;]*m/, '') }
+  end
+end
+
+# Unit tests for Colora::Lines, Source, Filter, and Styler.
+class TestLines < Test::Unit::TestCase
+  include LinesTestHelpers
 
   def test_plugins_registered
     assert_include Colora::Lines.plugins, :diff
@@ -100,28 +130,19 @@ class TestLines < Test::Unit::TestCase
     assert_equal collect_lines(lines), collect_lines(lines)
   end
 
-  private
-
-  def make_tempfile(content, ext)
-    file = Tempfile.new(['colora_ut', ext])
-    file.write(content)
-    file.close
-    @tempfiles << file
-    file.path
+  def test_lang_option_overrides_guessed_lexer
+    path = make_tempfile("# comment\nputs 1\n", '.txt')
+    configure_file(path)
+    plain = collect_lines(Colora::Lines.new)
+    configure_file(path, lang: 'ruby')
+    ruby = collect_lines(Colora::Lines.new)
+    assert_not_equal plain, ruby
   end
 
-  def configure_file(path, overrides = {})
-    defaults = {
-      git?: false, diff?: false, file?: true, file: path, tab?: false,
-      quiet?: false, in?: false, out?: false, code?: false,
-      comment?: false, dupcode?: false, dupcomment?: false
-    }
-    Colora::Config.configure(Options.new(**defaults, **overrides))
-  end
-
-  def collect_lines(lines) = lines.enum_for(:each).to_a
-
-  def collect_stripped(lines)
-    collect_lines(lines).map { it.gsub(/\e\[[0-9;]*m/, '') }
+  def test_unrecognized_lang_raises_colora_error
+    path = make_tempfile("x = 1\n", '.txt')
+    configure_file(path, lang: 'no_such_lang_xyz')
+    error = assert_raise(Colora::Error) { Colora::Lines.new }
+    assert_match(/Unrecognized language:/, error.message)
   end
 end

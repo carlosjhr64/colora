@@ -32,7 +32,7 @@ class TestConfigure < Test::Unit::TestCase
     assert_equal %i[red default], Colora::Config.deleted
     assert_equal %i[green default], Colora::Config.inserted
     assert_equal 'github', Colora::Config.theme
-    assert_equal 'ruby', Colora::Config.lang
+    assert_nil Colora::Config.lang
     assert_in_delta 0.618034, Colora::Config.fuzzy, 1e-6
   end
 

@@ -27,7 +27,7 @@ module Colora
       lexer = Source.guess_lexer(raw_lines[0])
       @tag = lexer.tag.to_sym
       @lines = @tag == :diff ? Data.new(raw_lines).lines : raw_lines
-      @styler = Styler.new(Source.formatter, lexer, Source.default_lang)
+      @styler = Styler.new(Source.formatter, lexer)
       @filter = Filter.new
     end
 
@@ -38,7 +38,7 @@ module Colora
     end
 
     def reset_lexer(lang = nil)
-      @styler.reset(:lexer, lang)
+      @styler.reset(lang)
     end
 
     def format(line, color = nil)
@@ -49,10 +49,6 @@ module Colora
   # Input reading and Rouge lexer/formatter setup.
   # rubocop:disable-next Style/ClassAndModuleChildren
   module Lines::Source
-    def self.default_lang
-      Rouge::Lexer.find_fancy(Config.lang)
-    end
-
     def self.formatter
       name = Config.theme
       theme = Rouge::Theme.find(name)
@@ -71,6 +67,8 @@ module Colora
     end
 
     def self.guess_lexer(first_line)
+      lang = Config.lang
+      return lexer_by_lang(lang) if lang
       return Rouge::Lexers::Diff if Config.mode == :git
 
       lexer_by_file(Config.file) || lexer_by_source(first_line)
@@ -95,6 +93,14 @@ module Colora
     private_class_method :check_pipe_status
 
     # category: cprivate
+
+    def self.lexer_by_lang(lang)
+      lexer = Rouge::Lexer.find_fancy(lang)
+      raise Error, "Unrecognized language: #{lang}" unless lexer
+
+      lexer
+    end
+    private_class_method :lexer_by_lang
 
     def self.lexer_by_file(file)
       return unless file && !File.extname(file).empty?
@@ -180,42 +186,25 @@ module Colora
   end
   Lines.private_constant :Filter
 
-  # Active Rouge lexer/language state and line formatter.
+  # Active Rouge lexer state and line formatter.
   # rubocop:disable-next Style/ClassAndModuleChildren
   class Lines::Styler
-    def initialize(formatter, lexer, lang)
+    def initialize(formatter, lexer)
       @formatter = formatter
-      @orig = { lexer: lexer, lang: lang }
-      @current = @orig.dup
+      @orig = lexer
+      @current = lexer
     end
 
-    def lang_by_filename(file)
-      @current[:lang] = Rouge::Lexer.guess_by_filename(file)
-    end
-
-    def lang_by_source(source)
-      @current[:lang] = Rouge::Lexer.guess_by_source(source)
-    end
-
-    def reset(slot, name = nil)
-      @current[slot] = (name && Rouge::Lexer.find_fancy(name)) || @orig[slot]
+    def reset(name = nil)
+      @current = (name && Rouge::Lexer.find_fancy(name)) || @orig
     end
 
     def reset_all
-      @current = @orig.dup
+      @current = @orig
     end
 
     def format(line, color = nil)
-      return lex(:lexer, line) unless color
-      return lex(:lang, line) if color == :lang
-
-      Paint[line, *color]
-    end
-
-    private
-
-    def lex(slot, line)
-      @formatter.format(@current[slot].lex(line))
+      color ? Paint[line, *color] : @formatter.format(@current.lex(line))
     end
   end
   Lines.private_constant :Styler
