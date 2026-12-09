@@ -1,7 +1,6 @@
 ## runtime ##
 fuzzy-string-match 1.0.1
 help_parser  10.0.261206
-ostruct      0.6.3
 paint        2.3.0
 rouge        5.1.0
 ## development ##

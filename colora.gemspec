@@ -38,7 +38,6 @@ Gem::Specification.new do |s|
   ## REQUIREMENTS ##
   s.add_runtime_dependency 'fuzzy-string-match', '~> 1.0', '>= 1.0.1'
   s.add_runtime_dependency 'help_parser', '~> 10.0', '>= 10.0.261206'
-  s.add_runtime_dependency 'ostruct', '~> 0.6', '>= 0.6.3'
   s.add_runtime_dependency 'paint', '~> 2.3', '>= 2.3.0'
   s.add_runtime_dependency 'rouge', '~> 5.1', '>= 5.1.0'
   s.requirements << 'diff: 3.8'

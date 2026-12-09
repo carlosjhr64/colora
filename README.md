@@ -75,9 +75,9 @@ Options:
   --on=REGEXP    	 Start showing lines at this regexp
   --off=REGEXP   	 Stop showing lines at this regexp
   -t --tab       	 Swap tab with ⇥ # UTF-8
-  --lang=NAME    	 Language being diffed(default: ruby)
+  --lang=NAME    	 Language being displayed
   --theme=NAME   	 Rouge theme(default: github)
-  --fuzzy=FUZZY  	 Fuzzy match threshold (default: 0.618)
+  --fuzzy=FUZZY  	 Fuzzy match threshold (default: 0.618034)
 Git:
   --git=COMMIT 0 	 Run git-diff
 Diff:
@@ -93,7 +93,7 @@ Types:
 Exclusive:
   in out
   code comment dupcode dupcomment
-  diff git man
+  diff git man lang
 ## Notes
 Themes:
 base16 base16.monokai base16.solarized bw colorful github gruvbox igorpro
