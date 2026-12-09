@@ -114,7 +114,7 @@ module Colora
                else
                  history.find { it.start_with?(short) }
                end
-      raise "Commit not found: #{short}" unless commit
+      raise Error, "Commit not found: #{short}" unless commit
 
       commit
     end
