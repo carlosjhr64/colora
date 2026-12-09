@@ -66,9 +66,12 @@ body
 bold
 by_flag
 changed
+check_pipe_status
 chomp
 class
 close
+close_io
+closed
 code
 code_flag
 code_pair
@@ -114,6 +117,7 @@ exec
 exist
 existing
 exit
+exitstatus
 expand_path
 expand_refs
 extname
@@ -208,6 +212,8 @@ out
 parse_argv
 parsed
 path
+pid
+pipe
 plugins
 popen
 pre_process
@@ -255,6 +261,7 @@ source
 spec
 split
 start_with
+status
 stdin
 strip
 styler
@@ -277,3 +284,4 @@ unchanged
 update
 values_at
 warn
+zero

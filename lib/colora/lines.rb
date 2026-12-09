@@ -61,18 +61,40 @@ module Colora
       Rouge::Formatters::Terminal256.new(theme.new)
     end
 
+    def self.read_lines
+      io = open_io
+      lines = io.readlines.map(&:chomp)
+      close_io(io)
+      lines
+    ensure
+      io&.close unless io&.closed?
+    end
+
     def self.guess_lexer(first_line)
       return Rouge::Lexers::Diff if Config.mode == :git
 
       lexer_by_file(Config.file) || lexer_by_source(first_line)
     end
 
-    def self.read_lines
-      io = open_io
-      io.readlines.map(&:chomp)
-    ensure
-      io&.close
+    # category: ioclose
+
+    def self.close_io(io)
+      pipe = io.pid
+      io.close
+      check_pipe_status if pipe
     end
+    private_class_method :close_io
+
+    def self.check_pipe_status
+      status = $CHILD_STATUS.exitstatus
+      return if status&.zero?
+      return if status == 1 && Config.mode == :diff
+
+      raise Error, "pipe exit status: #{status}"
+    end
+    private_class_method :check_pipe_status
+
+    # category: cprivate
 
     def self.lexer_by_file(file)
       return unless file && !File.extname(file).empty?
