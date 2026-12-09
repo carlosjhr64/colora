@@ -12,10 +12,17 @@ module Colora
 
   def self.parse_argv(help)
     require 'help_parser'
-    HelpParser.map(:on, :off, map: -> { Regexp.new(it) })
+    HelpParser.map(:on, :off, map: -> { compile_regexp(it) })
     HelpParser.float(:fuzzy)
     HelpParser[VERSION, help]
   end
+
+  def self.compile_regexp(pattern)
+    Regexp.new(pattern)
+  rescue RegexpError
+    raise Error, "Invalid regexp: #{pattern}"
+  end
+  private_class_method :compile_regexp
 
   # Colora.run(options)
   # :reek:TooManyStatements

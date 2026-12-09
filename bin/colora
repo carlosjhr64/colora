@@ -3,7 +3,7 @@
 
 require_relative '../lib/colora'
 
-options = Colora.parse_argv(<<~HELP)
+help = <<~HELP
   ## colora ##
   Usage:
     colora [:options+] [<file=FILE>]
@@ -46,12 +46,13 @@ options = Colora.parse_argv(<<~HELP)
   magritte molokai monokai monokai.sublime pastie thankful_eyes tulip
 HELP
 
-if options.man?
-  Colora.man
-  exit
-end
-
 begin
+  options = Colora.parse_argv(help)
+  if options.man?
+    Colora.man
+    exit
+  end
+
   Colora.run(options)
 rescue Errno::EPIPE
   exit 0

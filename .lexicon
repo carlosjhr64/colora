@@ -34,6 +34,7 @@ Parser
 PathCheck
 ROOT
 Regexp
+RegexpError
 Rouge
 Ruby33
 RuntimeError
@@ -82,6 +83,7 @@ comment_pair
 comments
 commit
 compact
+compile_regexp
 configure
 configure_defaulted
 configure_diff
@@ -210,6 +212,7 @@ out
 parse_argv
 parsed
 path
+pattern
 pid
 pipe
 plugins
