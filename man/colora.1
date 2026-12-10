@@ -18,20 +18,220 @@
 .hy
 .SH NAME
 .PP
-colora \[en] Colora command-line interface
+colora \[en] colorize files, stdin, diffs, and git diffs for the
+terminal
 .SH SYNOPSIS
 .PP
-\f[V]colora [:options+]\f[R]
+\f[V]colora [OPTIONS] [FILE]\f[R]
+.PP
+\f[V]colora --diff [OPTIONS] AFILE BFILE\f[R]
+.PP
+\f[V]colora --git[=COMMIT] [OPTIONS] [FILES...]\f[R]
+.PP
+\f[V]colora --man\f[R]
 .SH DESCRIPTION
 .PP
-\f[B]Colora\f[R] is a Ruby command-line tool.
+\f[B]colora\f[R] colorizes source files, Markdown, unified diffs, and
+\f[V]git diff\f[R] output for 256-color terminals using Rouge and Paint.
 .PP
-TODO: Add project description here.
+In file and stdin modes, \f[B]colora\f[R] guesses the language from the
+filename or first line (with \f[V]#\f[R] treated as Markdown by default,
+overridable via \f[V]--lang\f[R]).
+Markdown files automatically highlight fenced code blocks according to
+each fence\[cq]s language tag.
+.PP
+In diff and git modes, \f[B]colora\f[R] splits changed lines into code
+and inline comments, classifies each part as deleted, replaced,
+inserted, edited (using Jaro-Winkler fuzzy matching), moved/touched, or
+duplicated, and color-codes each category.
+.PP
+\f[B]colora\f[R] always emits ANSI escape codes, even when stdout is
+redirected or piped (for example into \f[V]less -R\f[R] or a file).
+.SH MODES
+.PP
+Mode flags (\f[V]--diff\f[R], \f[V]--git\f[R], \f[V]--man\f[R]) must
+precede other options and are mutually exclusive with each other and
+with \f[V]--lang\f[R].
+.IP \[bu] 2
+\f[B]File mode\f[R] (\f[V]colora [OPTIONS] FILE\f[R]): Highlight
+\f[V]FILE\f[R].
+.IP \[bu] 2
+\f[B]Stdin mode\f[R] (\f[V]cmd | colora [OPTIONS]\f[R]): Highlight piped
+input.
+.IP \[bu] 2
+\f[B]Diff mode\f[R] (\f[V]colora --diff [OPTIONS] AFILE BFILE\f[R]): Run
+\f[V]diff -u\f[R] on \f[V]AFILE\f[R] and \f[V]BFILE\f[R] and colorize
+the diff.
+.IP \[bu] 2
+\f[B]Git mode\f[R]
+(\f[V]colora --git[=COMMIT] [OPTIONS] [FILES...]\f[R]): Run
+\f[V]git diff\f[R] for \f[V]COMMIT\f[R] (default \f[V]0\f[R], i.e.,
+\f[V]HEAD\f[R]) and optional paths.
+Running \f[V]colora\f[R] with no arguments on a TTY also runs
+\f[V]git diff\f[R] against the working tree.
+.IP \[bu] 2
+\f[B]Man mode\f[R] (\f[V]colora --man\f[R]): Display this manual page.
 .SH OPTIONS
+.IP \[bu] 2
+\f[V]-q\f[R], \f[V]--quiet\f[R]: Omit unchanged context lines in diff
+output.
+.IP \[bu] 2
+\f[V]--in\f[R]: Show only incoming (\f[V]+\f[R]/\f[V]>\f[R]) diff lines;
+skip outgoing lines.
+.IP \[bu] 2
+\f[V]--out\f[R]: Show only outgoing (\f[V]-\f[R]/\f[V]<\f[R]) diff
+lines; skip incoming lines.
+.IP \[bu] 2
+\f[V]-c\f[R], \f[V]--code\f[R]: Highlight only new or changed code (gray
+out the rest; with \f[V]--quiet\f[R], hide non-matching lines).
+.IP \[bu] 2
+\f[V]-C\f[R], \f[V]--comment\f[R]: Highlight only new or changed
+comments.
+.IP \[bu] 2
+\f[V]-d\f[R], \f[V]--dupcode\f[R]: Highlight only duplicate code (with
+\f[V]--quiet\f[R], show only duplicate code lines).
+.IP \[bu] 2
+\f[V]-D\f[R], \f[V]--dupcomment\f[R]: Highlight only duplicate comments
+(with \f[V]--quiet\f[R], show only duplicate comment lines).
+.IP \[bu] 2
+\f[V]--on=REGEXP\f[R]: Start showing lines once a line matches
+\f[V]REGEXP\f[R].
+.IP \[bu] 2
+\f[V]--off=REGEXP\f[R]: Stop showing lines once a line matches
+\f[V]REGEXP\f[R].
+.IP \[bu] 2
+\f[V]-t\f[R], \f[V]--tab\f[R]: Replace tab characters with
+\f[V]\[u21E5]\f[R] in the output.
+.IP \[bu] 2
+\f[V]--lang=NAME\f[R]: Force the Rouge lexer in file or stdin mode
+(exclusive with \f[V]--diff\f[R], \f[V]--git\f[R], \f[V]--man\f[R]).
+.IP \[bu] 2
+\f[V]--theme=NAME\f[R]: Select a Rouge color theme (default:
+\f[V]github\f[R]).
+.IP \[bu] 2
+\f[V]--fuzzy=FUZZY\f[R]: Jaro-Winkler similarity threshold
+(\f[V]0.<digits>\f[R]) for pairing edited lines in diffs (default:
+\f[V]0.618034\f[R]).
+.IP \[bu] 2
+\f[V]--git[=COMMIT]\f[R]: Run \f[V]git diff\f[R] (default commit:
+\f[V]0\f[R]).
+.IP \[bu] 2
+\f[V]--diff\f[R]: Run \f[V]diff -u\f[R] on two files.
+.IP \[bu] 2
+\f[V]--man\f[R]: Display the manual page.
 .IP \[bu] 2
 \f[V]-h\f[R], \f[V]--help\f[R]: Show help summary.
 .IP \[bu] 2
 \f[V]-v\f[R], \f[V]--version\f[R]: Show version number.
+.PP
+Mutually exclusive option groups:
+.IP \[bu] 2
+\f[V]--in\f[R], \f[V]--out\f[R]
+.IP \[bu] 2
+\f[V]--code\f[R], \f[V]--comment\f[R], \f[V]--dupcode\f[R],
+\f[V]--dupcomment\f[R]
+.IP \[bu] 2
+\f[V]--diff\f[R], \f[V]--git\f[R], \f[V]--man\f[R], \f[V]--lang\f[R]
+.SH DIFF COLORS
+.IP \[bu] 2
+\f[B]Red\f[R] (\f[V]-\f[R]): Deleted line.
+.IP \[bu] 2
+\f[B]Magenta\f[R] (\f[V]<\f[R]): Replaced, edited, moved, or duplicated
+removed line.
+.IP \[bu] 2
+\f[B]Green\f[R] (\f[V]+\f[R]): Inserted line.
+.IP \[bu] 2
+\f[B]Black\f[R] (\f[V]>\f[R]): Edited line (fuzzy-matched to a removed
+line).
+.IP \[bu] 2
+\f[B]Blue\f[R] (\f[V]>\f[R]): Moved or touched line (identical to a
+removed line).
+.IP \[bu] 2
+\f[B]Cyan\f[R] (\f[V]>\f[R]): Duplicated added line.
+.IP \[bu] 2
+\f[B]Gray\f[R]: Unchanged context (or de-emphasized parts under filter
+flags).
+.SH COMMIT SPECS
+.PP
+\f[V]--git=COMMIT\f[R] accepts a single ref or a range separated by
+\f[V]:\f[R] or \f[V]-\f[R]:
+.IP \[bu] 2
+A single digit \f[V]0\f[R]..\f[V]9\f[R] indexes into the last 100
+commits (\f[V]0\f[R] is \f[V]HEAD\f[R], \f[V]1\f[R] is
+\f[V]HEAD\[ti]1\f[R], etc.).
+.IP \[bu] 2
+A short hex prefix (fewer than 4 characters) is resolved against the
+last 100 commits in \f[V]git log\f[R].
+.IP \[bu] 2
+Longer hex hashes are passed directly to \f[V]git diff\f[R].
+.SH THEMES
+.PP
+Available Rouge themes:
+.PP
+\f[V]base16\f[R], \f[V]base16.dark\f[R], \f[V]base16.light\f[R],
+\f[V]base16.monokai\f[R], \f[V]base16.monokai.dark\f[R],
+\f[V]base16.monokai.light\f[R], \f[V]base16.solarized\f[R],
+\f[V]base16.solarized.dark\f[R], \f[V]base16.solarized.light\f[R],
+\f[V]bw\f[R], \f[V]colorful\f[R], \f[V]github\f[R],
+\f[V]github.dark\f[R], \f[V]github.light\f[R], \f[V]gruvbox\f[R],
+\f[V]gruvbox.dark\f[R], \f[V]gruvbox.light\f[R], \f[V]igorpro\f[R],
+\f[V]magritte\f[R], \f[V]molokai\f[R], \f[V]monokai\f[R],
+\f[V]monokai.sublime\f[R], \f[V]pastie\f[R], \f[V]thankful_eyes\f[R],
+\f[V]tulip\f[R].
+.SH EXIT STATUS
+.IP \[bu] 2
+\f[V]0\f[R]: Success (or closed output pipe, \f[V]EPIPE\f[R]).
+.IP \[bu] 2
+\f[V]1\f[R]: Operational error (\f[V]Colora::Error\f[R]), such as a
+missing file, unknown commit, invalid regexp, unknown theme/language, or
+failing \f[V]git\f[R]/\f[V]diff\f[R].
+.IP \[bu] 2
+\f[V]64\f[R]: Command-line usage error.
+.IP \[bu] 2
+\f[V]70\f[R]: Unexpected internal error.
+.SH EXAMPLES
+.PP
+Highlight a file with a chosen theme:
+.IP
+.nf
+\f[C]
+colora --theme=monokai lib/colora.rb
+\f[R]
+.fi
+.PP
+Highlight piped Ruby input whose first line is a comment:
+.IP
+.nf
+\f[C]
+cat lib/colora.rb | colora --lang=ruby
+\f[R]
+.fi
+.PP
+Show only a section of a Markdown file:
+.IP
+.nf
+\f[C]
+colora --on=\[aq]\[ha]def\[aq] --off=\[aq]\[ha]\[ga]\[ga]\[ga]\[aq] README.md
+\f[R]
+.fi
+.PP
+Colorize a working-tree git diff or a commit range:
+.IP
+.nf
+\f[C]
+colora
+colora --git=1:0 lib/
+\f[R]
+.fi
+.PP
+Show only duplicate code in a file diff:
+.IP
+.nf
+\f[C]
+colora --diff --quiet --dupcode old.rb new.rb
+\f[R]
+.fi
 .SH SEE ALSO
 .PP
+\f[V]git-diff\f[R](1), \f[V]diff\f[R](1), \f[V]less\f[R](1),
 \f[V]ruby\f[R](1)
