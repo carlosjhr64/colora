@@ -65,6 +65,7 @@ rescue Colora::Error => e
   warn e.message
   exit 1
 rescue StandardError, ScriptError => e
+  warn "!!! #{e.class}:"
   if (backtrace = e.backtrace)
     warn backtrace[0..3].reverse.join("\n")
   end
